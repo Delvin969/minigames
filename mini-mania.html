@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>MINI MANIA — Pesta Minigame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #100d24;
+    --bg-card: #1c1740;
+    --bg-card2: #241d52;
+    --pink: #ff3d81;
+    --cyan: #2fe6d9;
+    --yellow: #ffd23f;
+    --lime: #9eff5b;
+    --purple: #8c6bff;
+    --text: #f5f3ff;
+    --muted: #9990c4;
+    --danger: #ff5d5d;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; height:100%; overflow-x:hidden;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(140,107,255,0.25), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(47,230,217,0.18), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    user-select:none;
+  }
+  h1,h2,h3, .display{ font-family:'Fredoka', sans-serif; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  button{ font-family:'Inter', sans-serif; border:none; cursor:pointer; }
+
+  /* ---------- Layout shell ---------- */
+  #app{ max-width:1000px; margin:0 auto; padding:28px 20px 60px; min-height:100vh; }
+
+  /* ---------- HUB ---------- */
+  .hub-header{ text-align:center; margin-bottom:8px; }
+  .hub-title{
+    font-size: clamp(2.4rem, 7vw, 3.6rem);
+    font-weight:700;
+    margin:0;
+    letter-spacing:0.5px;
+    background: linear-gradient(90deg, var(--pink), var(--yellow) 40%, var(--cyan) 75%, var(--purple));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hub-sub{ color:var(--muted); font-size:1.05rem; margin-top:6px; }
+
+  .game-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap:18px;
+    margin-top:34px;
+  }
+  .game-card{
+    position:relative;
+    background: linear-gradient(160deg, var(--bg-card2), var(--bg-card));
+    border-radius:20px;
+    padding:22px 20px;
+    border: 2px solid rgba(255,255,255,0.06);
+    cursor:pointer;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    overflow:hidden;
+  }
+  .game-card::before{
+    content:"";
+    position:absolute; inset:0;
+    background: var(--accent);
+    opacity:0.08;
+    pointer-events:none;
+  }
+  .game-card:hover, .game-card:focus-visible{
+    transform: translateY(-6px) rotate(-0.6deg);
+    border-color: var(--accent);
+    box-shadow: 0 14px 30px -10px var(--accent);
+  }
+  .game-card .icon{ font-size:2.4rem; display:block; margin-bottom:10px; filter: drop-shadow(0 0 10px var(--accent)); }
+  .game-card .tag{
+    display:inline-block; font-size:0.68rem; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color: var(--accent); background: rgba(255,255,255,0.06); padding:3px 9px; border-radius:20px; margin-bottom:10px;
+  }
+  .game-card h3{ margin:0 0 6px; font-size:1.3rem; color:var(--text); }
+  .game-card p{ margin:0; font-size:0.86rem; color:var(--muted); line-height:1.4; min-height:2.6em; }
+  .game-card .best{
+    margin-top:14px; font-size:0.78rem; color:var(--muted);
+    display:flex; align-items:center; gap:6px;
+  }
+  .game-card .best b{ color:var(--accent); font-size:0.95rem; }
+
+  /* ---------- GAME SCREEN ---------- */
+  .game-screen{ display:none; }
+  .game-screen.active{ display:block; }
+  #hub-screen.hidden{ display:none; }
+
+  .game-topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px; gap:10px; flex-wrap:wrap;
+  }
+  .back-btn{
+    background: var(--bg-card); color:var(--text); padding:9px 16px; border-radius:12px;
+    font-weight:600; font-size:0.9rem; display:flex; align-items:center; gap:6px;
+    border:2px solid rgba(255,255,255,0.08);
+  }
+  .back-btn:hover{ border-color: var(--accent); }
+
+  .hud{
+    display:flex; gap:10px; align-items:center;
+  }
+  .hud .readout{
+    background:#0b0920;
+    border:2px solid var(--accent);
+    border-radius:12px;
+    padding:6px 14px;
+    text-align:center;
+    box-shadow: 0 0 16px -4px var(--accent) inset, 0 0 10px -4px var(--accent);
+  }
+  .hud .readout .label{ font-size:0.6rem; letter-spacing:1px; color:var(--muted); text-transform:uppercase; }
+  .hud .readout .value{ font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:1px; }
+
+  .game-title-row{ text-align:center; margin-bottom:14px; }
+  .game-title-row h2{ font-size:1.7rem; margin:0; color:var(--accent); }
+  .game-title-row p{ color:var(--muted); font-size:0.85rem; margin:4px 0 0; }
+
+  .play-area{
+    position:relative;
+    background: #0b0920;
+    border-radius:20px;
+    border: 2px solid rgba(255,255,255,0.07);
+    height: min(58vh, 480px);
+    overflow:hidden;
+    touch-action:none;
+  }
+
+  .center-msg{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; text-align:center; padding:20px;
+  }
+  .big-btn{
+    background: var(--accent); color:#0b0920; font-weight:700; font-size:1.05rem;
+    padding:14px 30px; border-radius:14px; box-shadow: 0 8px 0 -2px rgba(0,0,0,0.25);
+    transition: transform .1s;
+  }
+  .big-btn:active{ transform: translateY(3px); box-shadow:none; }
+
+  .end-msg h3{ font-size:1.6rem; margin:0; color:var(--text); }
+  .end-msg .final-score{ font-size:2.4rem; font-weight:700; color:var(--accent); }
+  .end-msg .best-note{ color:var(--muted); font-size:0.85rem; }
+
+  /* ---------- TAP RUSH ---------- */
+  .tap-target{
+    position:absolute; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--pink);
+    box-shadow: 0 0 25px var(--pink);
+    display:flex; align-items:center; justify-content:center;
+    animation: pop .18s ease;
+  }
+  @keyframes pop{ from{ transform:scale(0.3); opacity:0; } to{ transform:scale(1); opacity:1; } }
+
+  /* ---------- DODGE STORM ---------- */
+  .dodge-player{
+    position:absolute; width:44px; height:20px; border-radius:8px 8px 4px 4px;
+    background: linear-gradient(180deg, var(--cyan), #1aa89e);
+    box-shadow: 0 0 14px var(--cyan);
+    bottom:10px;
+  }
+  .dodge-obstacle{
+    position:absolute; border-radius:6px;
+    background: linear-gradient(180deg, var(--pink), #b3235a);
+    box-shadow: 0 0 10px var(--pink);
+  }
+  .touch-controls{ display:flex; justify-content:space-between; margin-top:10px; gap:10px; }
+  .touch-controls button{
+    flex:1; padding:14px; border-radius:14px; background:var(--bg-card); color:var(--text);
+    font-size:1.4rem; border:2px solid rgba(255,255,255,0.08);
+  }
+  .touch-controls button:active{ background: var(--accent); color:#0b0920; }
+
+  /* ---------- SIMON ---------- */
+  .simon-grid{
+    position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; padding:14px;
+  }
+  .simon-pad{
+    border-radius:16px; opacity:0.35; transition: opacity .1s, transform .1s;
+  }
+  .simon-pad.lit{ opacity:1; transform:scale(0.96); }
+  .simon-pad:nth-child(1){ background: var(--pink); }
+  .simon-pad:nth-child(2){ background: var(--cyan); }
+  .simon-pad:nth-child(3){ background: var(--yellow); }
+  .simon-pad:nth-child(4){ background: var(--lime); }
+
+  /* ---------- STROOP ---------- */
+  .stroop-word{
+    font-size: clamp(2.2rem, 8vw, 3.4rem); font-weight:700; font-family:'Fredoka', sans-serif;
+    margin-bottom:26px; letter-spacing:1px;
+  }
+  .stroop-answers{ display:grid; grid-template-columns:1fr 1fr; gap:14px; width:min(90%, 380px); }
+  .stroop-answers button{
+    padding:16px; border-radius:14px; font-weight:700; font-size:0.95rem; color:#0b0920;
+  }
+  .stroop-lives{ position:absolute; top:12px; right:14px; font-size:1.1rem; letter-spacing:4px; }
+
+  /* ---------- WHACK ---------- */
+  .whack-grid{
+    position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:10px; padding:14px;
+  }
+  .whack-tile{
+    border-radius:14px; background: rgba(255,255,255,0.05); transition: background .08s, transform .08s;
+  }
+  .whack-tile.lit{ background: var(--lime); box-shadow:0 0 18px var(--lime); transform:scale(0.96); }
+  .whack-lives{ position:absolute; top:12px; right:14px; font-size:1.1rem; letter-spacing:4px; }
+
+  @media (max-width:520px){
+    .play-area{ height:60vh; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ HUB ============ -->
+  <div id="hub-screen">
+    <div class="hub-header">
+      <h1 class="hub-title">MINI MANIA</h1>
+      <p class="hub-sub">5 minigame, 5 rasa seru. Pilih satu, langsung main!</p>
+    </div>
+    <div class="game-grid" id="game-grid"></div>
+  </div>
+
+  <!-- ============ GAME SCREEN (shared shell) ============ -->
+  <div class="game-screen" id="game-screen">
+    <div class="game-topbar">
+      <button class="back-btn" id="back-btn">&larr; Menu</button>
+      <div class="hud">
+        <div class="readout">
+          <div class="label" id="hud-label-1">Skor</div>
+          <div class="value mono" id="hud-value-1">0</div>
+        </div>
+        <div class="readout">
+          <div class="label" id="hud-label-2">Waktu</div>
+          <div class="value mono" id="hud-value-2">--</div>
+        </div>
+      </div>
+    </div>
+    <div class="game-title-row">
+      <h2 id="game-title"></h2>
+      <p id="game-desc"></p>
+    </div>
+    <div class="play-area" id="play-area"></div>
+    <div id="extra-controls"></div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  /* ================= METADATA ================= */
+  const GAMES = [
+    { id:'tap',    name:'KETOK KILAT',   tag:'Reflex', color:'--pink',
+      desc:'Ketuk lingkaran secepat mungkin sebelum waktu 15 detik habis!', icon:'⚡' },
+    { id:'dodge',  name:'BADAI HINDAR',  tag:'Aksi', color:'--cyan',
+      desc:'Geser kiri-kanan, hindari rintangan yang jatuh selama mungkin!', icon:'🛸' },
+    { id:'simon',  name:'INGAT WARNA',   tag:'Memori', color:'--yellow',
+      desc:'Hafalkan & ulangi urutan warna yang makin panjang tiap ronde.', icon:'🎨' },
+    { id:'stroop', name:'WARNA VS KATA', tag:'Fokus', color:'--purple',
+      desc:'Pilih warna TULISANNYA, jangan tertipu arti katanya!', icon:'🧠' },
+    { id:'whack',  name:'GEBUK KOTAK',   tag:'Reaksi', color:'--lime',
+      desc:'Ketuk kotak yang menyala sebelum sempat menghilang. 3 nyawa!', icon:'🔨' },
+  ];
+
+  const root = document.documentElement;
+  const grid = document.getElementById('game-grid');
+  const hubScreen = document.getElementById('hub-screen');
+  const gameScreen = document.getElementById('game-screen');
+  const playArea = document.getElementById('play-area');
+  const extraControls = document.getElementById('extra-controls');
+  const gameTitle = document.getElementById('game-title');
+  const gameDesc = document.getElementById('game-desc');
+  const hudLabel1 = document.getElementById('hud-label-1');
+  const hudValue1 = document.getElementById('hud-value-1');
+  const hudLabel2 = document.getElementById('hud-label-2');
+  const hudValue2 = document.getElementById('hud-value-2');
+  const backBtn = document.getElementById('back-btn');
+
+  /* ================= STORAGE (best scores) ================= */
+  async function getBest(id){
+    try{
+      const r = await window.storage.get('best:'+id, false);
+      return r ? JSON.parse(r.value).best : 0;
+    }catch(e){ return 0; }
+  }
+  async function setBest(id, val){
+    try{ await window.storage.set('best:'+id, JSON.stringify({best:val}), false); }catch(e){}
+  }
+
+  /* ================= HUB RENDER ================= */
+  function buildHub(){
+    GAMES.forEach(g=>{
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.style.setProperty('--accent', `var(${g.color})`);
+      card.innerHTML = `
+        <span class="icon">${g.icon}</span>
+        <span class="tag">${g.tag}</span>
+        <h3>${g.name}</h3>
+        <p>${g.desc}</p>
+        <div class="best">🏆 Rekor: <b id="best-${g.id}">–</b></div>
+      `;
+      card.addEventListener('click', ()=> openGame(g));
+      grid.appendChild(card);
+      getBest(g.id).then(v=>{
+        document.getElementById('best-'+g.id).textContent = v;
+      });
+    });
+  }
+  buildHub();
+
+  /* ================= SHARED SHELL CONTROL ================= */
+  let activeStopFn = null;
+  let currentGame = null;
+
+  function openGame(g){
+    currentGame = g;
+    gameTitle.textContent = g.name;
+    gameDesc.textContent = g.desc;
+    root.style.setProperty('--accent-global', `var(${g.color})`);
+    gameScreen.querySelectorAll('.hud .readout').forEach(el=> el.style.setProperty('--accent', `var(${g.color})`));
+    document.querySelectorAll('.hud .value').forEach(el=> el.style.color = `var(${g.color})`);
+    document.querySelectorAll('.hud .readout').forEach(el=> el.style.borderColor = `var(${g.color})`);
+    gameTitle.style.color = `var(${g.color})`;
+    hubScreen.classList.add('hidden');
+    gameScreen.classList.add('active');
+    playArea.innerHTML = '';
+    extraControls.innerHTML = '';
+    playArea.style.setProperty('--accent', `var(${g.color})`);
+    CONTROLLERS[g.id].init();
+  }
+
+  function closeGame(){
+    if(activeStopFn) activeStopFn();
+    activeStopFn = null;
+    gameScreen.classList.remove('active');
+    hubScreen.classList.remove('hidden');
+    if(currentGame){
+      getBest(currentGame.id).then(v=>{
+        const el = document.getElementById('best-'+currentGame.id);
+        if(el) el.textContent = v;
+      });
+    }
+  }
+  backBtn.addEventListener('click', closeGame);
+
+  function setHud(label1, value1, label2, value2){
+    hudLabel1.textContent = label1; hudValue1.textContent = value1;
+    hudLabel2.textContent = label2; hudValue2.textContent = value2;
+  }
+
+  function endScreen(accentVar, score, gameId, extraNote){
+    return new Promise(resolve=>{
+      getBest(gameId).then(best=>{
+        const isNew = score > best;
+        if(isNew) setBest(gameId, score);
+        const shownBest = isNew ? score : best;
+        const msg = document.createElement('div');
+        msg.className = 'center-msg end-msg';
+        msg.innerHTML = `
+          <h3>${isNew ? '🎉 Rekor Baru!' : 'Selesai!'}</h3>
+          <div class="final-score" style="color:var(${accentVar})">${score}</div>
+          <div class="best-note">${extraNote || ''} Rekor terbaik: <b>${shownBest}</b></div>
+          <button class="big-btn" id="replay-btn" style="background:var(${accentVar})">Main Lagi</button>
+        `;
+        playArea.appendChild(msg);
+        document.getElementById('replay-btn').addEventListener('click', ()=>{
+          resolve();
+        });
+      });
+    });
+  }
+
+  function startMsg(accentVar, title, sub, btnLabel, onStart){
+    playArea.innerHTML = '';
+    const msg = document.createElement('div');
+    msg.className = 'center-msg';
+    msg.innerHTML = `
+      <h3 class="display" style="font-size:1.4rem;margin:0;">${title}</h3>
+      <p style="color:var(--muted);max-width:320px;margin:0;">${sub}</p>
+      <button class="big-btn" style="background:var(${accentVar})">${btnLabel}</button>
+    `;
+    playArea.appendChild(msg);
+    msg.querySelector('button').addEventListener('click', onStart);
+  }
+
+  /* ================= GAME 1: TAP RUSH ================= */
+  const TapRush = {
+    init(){
+      setHud('Skor', '0', 'Waktu', '15');
+      startMsg('--pink', 'Siap-siap!', 'Ketuk lingkaran merah muda sebanyak mungkin dalam 15 detik.', 'Mulai', ()=> this.start());
+    },
+    start(){
+      playArea.innerHTML = '';
+      let score = 0, timeLeft = 15, spawnDelay = 900, running = true;
+      let spawnTimeout = null, tickInterval = null;
+
+      const spawn = ()=>{
+        if(!running) return;
+        playArea.querySelectorAll('.tap-target').forEach(t=>t.remove());
+        const size = 60 + Math.random()*30;
+        const el = document.createElement('div');
+        el.className = 'tap-target';
+        el.style.width = size+'px'; el.style.height = size+'px';
+        const maxX = playArea.clientWidth - size, maxY = playArea.clientHeight - size;
+        el.style.left = (Math.random()*maxX)+'px';
+        el.style.top = (Math.random()*maxY)+'px';
+        el.addEventListener('pointerdown', ()=>{
+          if(!running) return;
+          score++;
+          hudValue1.textContent = score;
+          spawnDelay = Math.max(380, spawnDelay - 18);
+          spawn();
+        });
+        playArea.appendChild(el);
+        clearTimeout(spawnTimeout);
+        spawnTimeout = setTimeout(spawn, spawnDelay + 700);
+      };
+
+      tickInterval = setInterval(()=>{
+        timeLeft--;
+        hudValue2.textContent = timeLeft;
+        if(timeLeft<=0) finish();
+      }, 1000);
+
+      const finish = async ()=>{
+        running = false;
+        clearInterval(tickInterval); clearTimeout(spawnTimeout);
+        playArea.innerHTML = '';
+        await endScreen('--pink', score, 'tap');
+        this.start();
+      };
+
+      activeStopFn = ()=>{ running=false; clearInterval(tickInterval); clearTimeout(spawnTimeout); };
+      spawn();
+    }
+  };
+
+  /* ================= GAME 2: DODGE STORM ================= */
+  const DodgeStorm = {
+    init(){
+      setHud('Skor', '0', 'Nyawa', '❤❤❤');
+      startMsg('--cyan', 'Bersiap Mengelak', 'Gunakan tombol panah / A-D, atau tombol sentuh di bawah untuk menghindar.', 'Mulai', ()=> this.start());
+    },
+    start(){
+      playArea.innerHTML = '';
+      extraControls.innerHTML = `
+        <div class="touch-controls">
+          <button id="left-btn">◀</button>
+          <button id="right-btn">▶</button>
+        </div>`;
+      const areaW = playArea.clientWidth, areaH = playArea.clientHeight;
+      const player = document.createElement('div');
+      player.className = 'dodge-player';
+      let playerX = areaW/2 - 22;
+      player.style.left = playerX+'px';
+      playArea.appendChild(player);
+
+      let obstacles = [];
+      let running = true, score = 0, lives = 3, elapsed = 0;
+      let leftHeld=false, rightHeld=false;
+      let lastSpawn = 0, spawnGap = 1000, raf=null, lastTime=null;
+
+      const keyDown = e=>{
+        if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A') leftHeld=true;
+        if(e.key==='ArrowRight'||e.key==='d'||e.key==='D') rightHeld=true;
+      };
+      const keyUp = e=>{
+        if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A') leftHeld=false;
+        if(e.key==='ArrowRight'||e.key==='d'||e.key==='D') rightHeld=false;
+      };
+      document.addEventListener('keydown', keyDown);
+      document.addEventListener('keyup', keyUp);
+
+      const lb = document.getElementById('left-btn'), rb = document.getElementById('right-btn');
+      const pressL = ()=> leftHeld=true, relL = ()=> leftHeld=false;
+      const pressR = ()=> rightHeld=true, relR = ()=> rightHeld=false;
+      lb.addEventListener('pointerdown', pressL); lb.addEventListener('pointerup', relL); lb.addEventListener('pointerleave', relL);
+      rb.addEventListener('pointerdown', pressR); rb.addEventListener('pointerup', relR); rb.addEventListener('pointerleave', relR);
+
+      const updateLives = ()=>{ hudValue2.textContent = '❤'.repeat(lives) + '🖤'.repeat(3-lives); };
+
+      const loop = (t)=>{
+        if(!running) return;
+        if(lastTime===null) lastTime = t;
+        const dt = t - lastTime; lastTime = t;
+        elapsed += dt;
+
+        if(leftHeld) playerX -= 0.38*dt;
+        if(rightHeld) playerX += 0.38*dt;
+        playerX = Math.max(0, Math.min(areaW-44, playerX));
+        player.style.left = playerX+'px';
+
+        if(t - lastSpawn > spawnGap){
+          lastSpawn = t;
+          spawnGap = Math.max(380, spawnGap - 12);
+          const size = 22 + Math.random()*20;
+          const ob = { x: Math.random()*(areaW-size), y: -size, size, speed: 0.09 + Math.random()*0.05 + elapsed*0.00002, el: document.createElement('div') };
+          ob.el.className='dodge-obstacle';
+          ob.el.style.width = size+'px'; ob.el.style.height = size+'px';
+          playArea.appendChild(ob.el);
+          obstacles.push(ob);
+        }
+
+        const pTop = areaH - 30, pBottom = areaH - 10, pLeft = playerX, pRight = playerX+44;
+        obstacles.forEach(ob=>{
+          ob.y += ob.speed*dt;
+          ob.el.style.left = ob.x+'px'; ob.el.style.top = ob.y+'px';
+        });
+        obstacles = obstacles.filter(ob=>{
+          const hit = ob.y+ob.size > pTop && ob.y < pBottom && ob.x+ob.size > pLeft && ob.x < pRight;
+          if(hit){
+            lives--; updateLives();
+            ob.el.remove();
+            if(lives<=0){ finish(); }
+            return false;
+          }
+          if(ob.y > areaH){ ob.el.remove(); return false; }
+          return true;
+        });
+
+        score = Math.floor(elapsed/100);
+        hudValue1.textContent = score;
+
+        raf = requestAnimationFrame(loop);
+      };
+
+      const cleanup = ()=>{
+        running = false;
+        if(raf) cancelAnimationFrame(raf);
+        document.removeEventListener('keydown', keyDown);
+        document.removeEventListener('keyup', keyUp);
+      };
+
+      const finish = async ()=>{
+        cleanup();
+        playArea.innerHTML = '';
+        extraControls.innerHTML = '';
+        await endScreen('--cyan', score, 'dodge');
+        this.start();
+      };
+
+      activeStopFn = ()=>{ cleanup(); extraControls.innerHTML=''; };
+      updateLives();
+      raf = requestAnimationFrame(loop);
+    }
+  };
+
+  /* ================= GAME 3: SIMON SEQUENCE ================= */
+  const Simon = {
+    init(){
+      setHud('Panjang', '0', 'Mode', 'Lihat');
+      startMsg('--yellow', 'Ingat Urutannya', 'Perhatikan warna yang menyala, lalu ulangi urutannya dengan benar.', 'Mulai', ()=> this.start());
+    },
+    start(){
+      playArea.innerHTML = `<div class="simon-grid">
+        <div class="simon-pad" data-i="0"></div>
+        <div class="simon-pad" data-i="1"></div>
+        <div class="simon-pad" data-i="2"></div>
+        <div class="simon-pad" data-i="3"></div>
+      </div>`;
+      const pads = [...playArea.querySelectorAll('.simon-pad')];
+      let sequence = [], userStep = 0, accepting = false, running = true;
+
+      const lightPad = (i, dur=420)=> new Promise(res=>{
+        pads[i].classList.add('lit');
+        setTimeout(()=>{ pads[i].classList.remove('lit'); setTimeout(res, 140); }, dur);
+      });
+
+      const playSequence = async ()=>{
+        accepting = false;
+        hudValue2.textContent = 'Lihat';
+        await new Promise(r=>setTimeout(r, 500));
+        for(const i of sequence){
+          if(!running) return;
+          await lightPad(i);
+        }
+        if(!running) return;
+        userStep = 0;
+        accepting = true;
+        hudValue2.textContent = 'Giliranmu';
+      };
+
+      const nextRound = ()=>{
+        sequence.push(Math.floor(Math.random()*4));
+        hudValue1.textContent = sequence.length - 1;
+        playSequence();
+      };
+
+      pads.forEach(pad=>{
+        pad.addEventListener('pointerdown', async ()=>{
+          if(!accepting || !running) return;
+          const i = +pad.dataset.i;
+          pad.classList.add('lit');
+          setTimeout(()=>pad.classList.remove('lit'), 200);
+          if(i === sequence[userStep]){
+            userStep++;
+            if(userStep === sequence.length){
+              accepting = false;
+              await new Promise(r=>setTimeout(r, 400));
+              if(running) nextRound();
+            }
+          } else {
+            finish();
+          }
+        });
+      });
+
+      const finish = async ()=>{
+        running = false; accepting = false;
+        const finalScore = sequence.length - 1;
+        await endScreen('--yellow', finalScore, 'simon', 'Panjang urutan tercapai.');
+        this.start();
+      };
+
+      activeStopFn = ()=>{ running=false; accepting=false; };
+      nextRound();
+    }
+  };
+
+  /* ================= GAME 4: STROOP RUSH ================= */
+  const Stroop = {
+    colors: [
+      {name:'MERAH', hex:'#ff3d81'},
+      {name:'BIRU', hex:'#2fe6d9'},
+      {name:'KUNING', hex:'#ffd23f'},
+      {name:'HIJAU', hex:'#9eff5b'},
+    ],
+    init(){
+      setHud('Skor', '0', 'Nyawa', '❤❤❤');
+      startMsg('--purple', 'Warna vs Kata', 'Layar akan menampilkan sebuah kata. Pilih tombol sesuai WARNA TULISANNYA, bukan artinya!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      let score = 0, lives = 3, running = true, roundTimer = 2400, timeout=null;
+      const render = ()=>{
+        if(!running) return;
+        const wordObj = this.colors[Math.floor(Math.random()*4)];
+        let colorObj = this.colors[Math.floor(Math.random()*4)];
+        playArea.innerHTML = `
+          <div class="center-msg" style="justify-content:center;">
+            <div class="stroop-word" style="color:${colorObj.hex}">${wordObj.name}</div>
+            <div class="stroop-answers">
+              ${this.colors.map(c=>`<button data-hex="${c.hex}" style="background:${c.hex}">${c.name}</button>`).join('')}
+            </div>
+          </div>
+          <div class="stroop-lives mono">${'❤'.repeat(lives)}${'🖤'.repeat(3-lives)}</div>
+        `;
+        const buttons = playArea.querySelectorAll('.stroop-answers button');
+        let answered = false;
+        buttons.forEach(btn=>{
+          btn.addEventListener('pointerdown', ()=>{
+            if(answered || !running) return;
+            answered = true;
+            clearTimeout(timeout);
+            if(btn.dataset.hex === colorObj.hex){
+              score++; hudValue1.textContent = score;
+              roundTimer = Math.max(900, roundTimer - 40);
+              render();
+            } else {
+              loseLife();
+            }
+          });
+        });
+        timeout = setTimeout(()=>{ if(!answered) loseLife(); }, roundTimer);
+      };
+      const loseLife = ()=>{
+        lives--;
+        if(lives<=0){ finish(); } else { render(); }
+      };
+      const finish = async ()=>{
+        running = false; clearTimeout(timeout);
+        await endScreen('--purple', score, 'stroop');
+        this.start();
+      };
+      activeStopFn = ()=>{ running=false; clearTimeout(timeout); };
+      render();
+    }
+  };
+
+  /* ================= GAME 5: WHACK STACK ================= */
+  const Whack = {
+    init(){
+      setHud('Skor', '0', 'Nyawa', '❤❤❤');
+      startMsg('--lime', 'Gebuk Kotak', 'Ketuk kotak yang menyala secepat mungkin sebelum ia padam. 3 kali meleset dan permainan usai.', 'Mulai', ()=> this.start());
+    },
+    start(){
+      playArea.innerHTML = `<div class="whack-grid">${Array.from({length:9}).map((_,i)=>`<div class="whack-tile" data-i="${i}"></div>`).join('')}</div><div class="whack-lives mono"></div>`;
+      const tiles = [...playArea.querySelectorAll('.whack-tile')];
+      const livesEl = playArea.querySelector('.whack-lives');
+      let score = 0, lives = 3, running = true, litIndex = -1, litTimeout=null, roundDelay = 850;
+
+      const updateLives = ()=>{ livesEl.textContent = '❤'.repeat(lives) + '🖤'.repeat(3-lives); };
+
+      const light = ()=>{
+        if(!running) return;
+        if(litIndex>=0) tiles[litIndex].classList.remove('lit');
+        litIndex = Math.floor(Math.random()*9);
+        tiles[litIndex].classList.add('lit');
+        clearTimeout(litTimeout);
+        litTimeout = setTimeout(()=>{
+          if(!running) return;
+          tiles[litIndex].classList.remove('lit');
+          litIndex = -1;
+          missLife();
+        }, roundDelay);
+      };
+
+      const missLife = ()=>{
+        lives--; updateLives();
+        if(lives<=0){ finish(); } else { light(); }
+      };
+
+      tiles.forEach((tile, i)=>{
+        tile.addEventListener('pointerdown', ()=>{
+          if(!running) return;
+          if(i === litIndex){
+            clearTimeout(litTimeout);
+            tile.classList.remove('lit');
+            litIndex = -1;
+            score++; hudValue1.textContent = score;
+            roundDelay = Math.max(380, roundDelay - 15);
+            light();
+          } else {
+            missLife();
+          }
+        });
+      });
+
+      const finish = async ()=>{
+        running = false; clearTimeout(litTimeout);
+        await endScreen('--lime', score, 'whack');
+        this.start();
+      };
+
+      activeStopFn = ()=>{ running=false; clearTimeout(litTimeout); };
+      updateLives();
+      light();
+    }
+  };
+
+  const CONTROLLERS = { tap:TapRush, dodge:DodgeStorm, simon:Simon, stroop:Stroop, whack:Whack };
+
+})();
+</script>
+</body>
+</html>
