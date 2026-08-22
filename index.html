@@ -16,6 +16,320 @@
     --yellow: #ffd23f;
     --lime: #9eff5b;
     --purple: #8c6bff;
+    --orange: #ff9f43;
+    --teal: #3fc7ff;
+    --rose: #ff6ba3;
+    --mint: #4dffb0;
+    --gold: #ffb86b;
+    --text: #f5f3ff;
+    --muted: #9990c4;
+    --danger: #ff5d5d;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; height:100%; overflow-x:hidden;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(140,107,255,0.25), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(47,230,217,0.18), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    user-select:none;
+  }
+  h1,h2,h3, .display{ font-family:'Fredoka', sans-serif; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  button{ font-family:'Inter', sans-serif; border:none; cursor:pointer; }
+
+  /* ---------- Layout shell ---------- */
+  #app{ max-width:1000px; margin:0 auto; padding:28px 20px 60px; min-height:100vh; }
+
+  /* ---------- HUB ---------- */
+  .hub-header{ text-align:center; margin-bottom:8px; }
+  .hub-title{
+    font-size: clamp(2.4rem, 7vw, 3.6rem);
+    font-weight:700;
+    margin:0;
+    letter-spacing:0.5px;
+    background: linear-gradient(90deg, var(--pink), var(--yellow) 40%, var(--cyan) 75%, var(--purple));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hub-sub{ color:var(--muted); font-size:1.05rem; margin-top:6px; }
+
+  .game-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap:18px;
+    margin-top:34px;
+  }
+  .game-card{
+    position:relative;
+    background: linear-gradient(160deg, var(--bg-card2), var(--bg-card));
+    border-radius:20px;
+    padding:22px 20px;
+    border: 2px solid rgba(255,255,255,0.06);
+    cursor:pointer;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    overflow:hidden;
+  }
+  .game-card::before{
+    content:"";
+    position:absolute; inset:0;
+    background: var(--accent);
+    opacity:0.08;
+    pointer-events:none;
+  }
+  .game-card:hover, .game-card:focus-visible{
+    transform: translateY(-6px) rotate(-0.6deg);
+    border-color: var(--accent);
+    box-shadow: 0 14px 30px -10px var(--accent);
+  }
+  .game-card .icon{ font-size:2.4rem; display:block; margin-bottom:10px; filter: drop-shadow(0 0 10px var(--accent)); }
+  .game-card .tag{
+    display:inline-block; font-size:0.68rem; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color: var(--accent); background: rgba(255,255,255,0.06); padding:3px 9px; border-radius:20px; margin-bottom:10px;
+  }
+  .game-card h3{ margin:0 0 6px; font-size:1.3rem; color:var(--text); }
+  .game-card p{ margin:0; font-size:0.86rem; color:var(--muted); line-height:1.4; min-height:2.6em; }
+  .game-card .best{
+    margin-top:14px; font-size:0.78rem; color:var(--muted);
+    display:flex; align-items:center; gap:6px;
+  }
+  .game-card .best b{ color:var(--accent); font-size:0.95rem; }
+
+  /* ---------- GAME SCREEN ---------- */
+  .game-screen{ display:none; }
+  .game-screen.active{ display:block; }
+  #hub-screen.hidden{ display:none; }
+
+  .game-topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px; gap:10px; flex-wrap:wrap;
+  }
+  .back-btn{
+    background: var(--bg-card); color:var(--text); padding:9px 16px; border-radius:12px;
+    font-weight:600; font-size:0.9rem; display:flex; align-items:center; gap:6px;
+    border:2px solid rgba(255,255,255,0.08);
+  }
+  .back-btn:hover{ border-color: var(--accent); }
+
+  .hud{
+    display:flex; gap:10px; align-items:center;
+  }
+  .hud .readout{
+    background:#0b0920;
+    border:2px solid var(--accent);
+    border-radius:12px;
+    padding:6px 14px;
+    text-align:center;
+    box-shadow: 0 0 16px -4px var(--accent) inset, 0 0 10px -4px var(--accent);
+  }
+  .hud .readout .label{ font-size:0.6rem; letter-spacing:1px; color:var(--muted); text-transform:uppercase; }
+  .hud .readout .value{ font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:1px; }
+
+  .game-title-row{ text-align:center; margin-bottom:14px; }
+  .game-title-row h2{ font-size:1.7rem; margin:0; color:var(--accent); }
+  .game-title-row p{ color:var(--muted); font-size:0.85rem; margin:4px 0 0; }
+
+  .play-area{
+    position:relative;
+    background: #0b0920;
+    border-radius:20px;
+    border: 2px solid rgba(255,255,255,0.07);
+    height: min(58vh, 480px);
+    overflow:hidden;
+    touch-action:none;
+  }
+
+  .center-msg{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; text-align:center; padding:20px;
+  }
+  .big-btn{
+    background: var(--accent); color:#0b0920; font-weight:700; font-size:1.05rem;
+    padding:14px 30px; border-radius:14px; box-shadow: 0 8px 0 -2px rgba(0,0,0,0.25);
+    transition: transform .1s;
+  }
+  .big-btn:active{ transform: translateY(3px); box-shadow:none; }
+
+  .end-msg h3{ font-size:1.6rem; margin:0; color:var(--text); }
+  .end-msg .final-score{ font-size:2.4rem; font-weight:700; color:var(--accent); }
+  .end-msg .best-note{ color:var(--muted); font-size:0.85rem; }
+
+  /* ---------- TAP RUSH ---------- */
+  .tap-target{
+    position:absolute; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--pink);
+    box-shadow: 0 0 25px var(--pink);
+    display:flex; align-items:center; justify-content:center;
+    animation: pop .18s ease;
+  }
+  @keyframes pop{ from{ transform:scale(0.3); opacity:0; } to{ transform:scale(1); opacity:1; } }
+
+  /* ---------- DODGE STORM ---------- */
+  .dodge-player{
+    position:absolute; width:44px; height:20px; border-radius:8px 8px 4px 4px;
+    background: linear-gradient(180deg, var(--cyan), #1aa89e);
+    box-shadow: 0 0 14px var(--cyan);
+    bottom:10px;
+  }
+  .dodge-obstacle{
+    position:absolute; border-radius:6px;
+    background: linear-gradient(180deg, var(--pink), #b3235a);
+    box-shadow: 0 0 10px var(--pink);
+  }
+  .touch-controls{ display:flex; justify-content:space-between; margin-top:10px; gap:10px; }
+  .touch-controls button{
+    flex:1; padding:14px; border-radius:14px; background:var(--bg-card); color:var(--text);
+    font-size:1.4rem; border:2px solid rgba(255,255,255,0.08);
+  }
+  .touch-controls button:active{ background: var(--accent); color:#0b0920; }
+
+  /* ---------- SIMON ---------- */
+  .simon-grid{
+    position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; padding:14px;
+  }
+  .simon-pad{
+    border-radius:16px; opacity:0.35; transition: opacity .1s, transform .1s;
+  }
+  .simon-pad.lit{ opacity:1; transform:scale(0.96); }
+  .simon-pad:nth-child(1){ background: var(--pink); }
+  .simon-pad:nth-child(2){ background: var(--cyan); }
+  .simon-pad:nth-child(3){ background: var(--yellow); }
+  .simon-pad:nth-child(4){ background: var(--lime); }
+
+  /* ---------- STROOP ---------- */
+  .stroop-word{
+    font-size: clamp(2.2rem, 8vw, 3.4rem); font-weight:700; font-family:'Fredoka', sans-serif;
+    margin-bottom:26px; letter-spacing:1px;
+  }
+  .stroop-answers{ display:grid; grid-template-columns:1fr 1fr; gap:14px; width:min(90%, 380px); }
+  .stroop-answers button{
+    padding:16px; border-radius:14px; font-weight:700; font-size:0.95rem; color:#0b0920;
+  }
+  .stroop-lives{ position:absolute; top:12px; right:14px; font-size:1.1rem; letter-spacing:4px; }
+
+  /* ---------- WHACK ---------- */
+  .whack-grid{
+    position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:10px; padding:14px;
+  }
+  .whack-tile{
+    border-radius:14px; background: rgba(255,255,255,0.05); transition: background .08s, transform .08s;
+  }
+  .whack-tile.lit{ background: var(--lime); box-shadow:0 0 18px var(--lime); transform:scale(0.96); }
+  .whack-lives{ position:absolute; top:12px; right:14px; font-size:1.1rem; letter-spacing:4px; }
+
+  /* ---------- SNAKE ---------- */
+  .snake-cell{ position:absolute; border-radius:4px; }
+  .snake-lives{ position:absolute; top:12px; right:14px; font-size:0.85rem; color:var(--muted); }
+
+  /* ---------- FRUIT SLICE ---------- */
+  .fruit-item{
+    position:absolute; font-size:2.2rem; display:flex; align-items:center; justify-content:center;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4)); user-select:none;
+  }
+  .fruit-lives{ position:absolute; top:12px; right:14px; font-size:1.1rem; letter-spacing:4px; }
+  .fruit-slash{ position:absolute; pointer-events:none; }
+
+  /* ---------- FLAPPY ---------- */
+  .flappy-bird{
+    position:absolute; width:34px; height:34px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--orange);
+    box-shadow: 0 0 16px var(--orange);
+  }
+  .flappy-pipe{ position:absolute; width:52px; background: linear-gradient(90deg, #1aa89e, var(--teal)); box-shadow: 0 0 12px var(--teal); border-radius:6px; }
+
+  /* ---------- AIM TRAINER ---------- */
+  .aim-target{
+    position:absolute; border-radius:50%;
+    background: radial-gradient(circle, #fff 0%, var(--rose) 32%, transparent 70%);
+    border: 3px solid var(--rose);
+  }
+
+  /* ---------- REACTION ---------- */
+  .reaction-box{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transition: background .1s; }
+
+  /* ---------- MEMORY MATCH ---------- */
+  .memory-grid{ position:absolute; inset:0; display:grid; gap:8px; padding:14px; }
+  .memory-card{
+    border-radius:12px; background: var(--bg-card2); display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; transition: transform .15s, background .15s; border:2px solid rgba(255,255,255,0.06);
+  }
+  .memory-card.flipped, .memory-card.matched{ background: var(--mint); color:#0b0920; }
+  .memory-card.matched{ opacity:0.55; }
+
+  /* ---------- NUMBER SEQUENCE ---------- */
+  .numseq-display{ font-size: clamp(2rem, 9vw, 3.2rem); font-weight:700; letter-spacing:4px; font-family:'JetBrains Mono', monospace; }
+  .numseq-input{
+    font-size:1.6rem; font-family:'JetBrains Mono', monospace; text-align:center; width:min(80%,300px);
+    background:#0b0920; border:2px solid var(--gold); border-radius:12px; color:var(--text); padding:10px; letter-spacing:4px;
+  }
+
+  /* ---------- ODD ONE OUT ---------- */
+  .odd-grid{ position:absolute; inset:0; display:grid; gap:8px; padding:14px; }
+  .odd-item{ border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; background: rgba(255,255,255,0.05); }
+
+  /* ---------- SLIDE PUZZLE ---------- */
+  .slide-grid{ position:absolute; inset:0; display:grid; gap:6px; padding:14px; }
+  .slide-tile{
+    border-radius:10px; background: linear-gradient(160deg, var(--gold), #c98a3a); color:#0b0920; font-weight:700;
+    font-size:1.4rem; display:flex; align-items:center; justify-content:center; transition: transform .12s;
+  }
+  .slide-tile.empty{ background:transparent; }
+
+  /* ---------- MERGE 2048 ---------- */
+  .merge-grid{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); gap:8px; padding:14px; }
+  .merge-cell{ border-radius:10px; background: rgba(255,255,255,0.04); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.2rem; transition: transform .1s; }
+
+  /* ---------- QUICK SORT ---------- */
+  .sort-row{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; padding:20px; }
+  .sort-chip{
+    width:52px; height:52px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:1.1rem; color:#0b0920; background:var(--teal); cursor:pointer; transition: transform .1s;
+  }
+  .sort-chip.picked{ outline:3px solid var(--text); transform:scale(1.08); }
+
+  /* ---------- WORD SCRAMBLE ---------- */
+  .scramble-letters{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:22px; }
+  .scramble-letter{
+    width:44px; height:44px; border-radius:10px; background:var(--rose); color:#0b0920; font-weight:700;
+    font-size:1.3rem; display:flex; align-items:center; justify-content:center;
+  }
+  .scramble-input{
+    font-size:1.4rem; font-family:'JetBrains Mono', monospace; text-align:center; width:min(80%,280px);
+    background:#0b0920; border:2px solid var(--rose); border-radius:12px; color:var(--text); padding:10px; text-transform:uppercase;
+  }
+
+  /* ---------- MATH RUSH ---------- */
+  .math-problem{ font-size: clamp(2rem, 9vw, 3rem); font-weight:700; font-family:'JetBrains Mono', monospace; margin-bottom:24px; }
+  .math-answers{ display:grid; grid-template-columns:1fr 1fr; gap:14px; width:min(90%, 380px); }
+  .math-answers button{ padding:16px; border-radius:14px; font-weight:700; font-size:1.1rem; color:#0b0920; background:var(--orange); }
+
+  /* ---------- HI-LO ---------- */
+  .hilo-card{
+    width:120px; height:160px; border-radius:16px; background: linear-gradient(160deg, var(--bg-card2), var(--bg-card));
+    border:3px solid var(--mint); display:flex; align-items:center; justify-content:center;
+    font-size:3rem; font-weight:700; font-family:'JetBrains Mono', monospace; margin-bottom:26px; color:var(--mint);
+  }
+  .hilo-answers{ display:flex; gap:14px; }
+  .hilo-answers button{ padding:16px 26px; border-radius:14px; font-weight:700; font-size:1.05rem; color:#0b0920; background:var(--mint); }
+
+  @media (max-width:520px){
+    .play-area{ height:60vh; }
+  }
+
+
+/* ===== MERGED MINIGAMES: additional styles from MINI MANIA ===== */
+
+  :root{
+    --bg: #100d24;
+    --bg-card: #1c1740;
+    --bg-card2: #241d52;
+    --pink: #ff3d81;
+    --cyan: #2fe6d9;
+    --yellow: #ffd23f;
+    --lime: #9eff5b;
+    --purple: #8c6bff;
     --orange: #ff8a3d;
     --sky: #4fa6ff;
     --text: #f5f3ff;
@@ -241,21 +555,168 @@
   /* NUMBER RUSH */
   .numrush-item{ position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; background: var(--accent); box-shadow:0 0 10px var(--accent); color:#0b0920; transition: transform .12s; }
 
+
+  /* STORY */
+  .story-text{ font-size:1rem; line-height:1.6; color:var(--text); max-width:520px; margin:0 auto 18px; text-align:left; }
+  .story-choices{ display:flex; flex-direction:column; gap:10px; width:100%; max-width:480px; margin:0 auto; }
+  .story-choices button{ background:var(--bg-card2); color:var(--text); border:2px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 16px; text-align:left; font-size:0.9rem; transition:border-color .15s, transform .15s; }
+  .story-choices button:hover{ border-color:var(--accent); transform:translateX(3px); }
+  .story-ending-badge{ display:inline-block; padding:4px 14px; border-radius:20px; background:var(--accent); color:#0b0920; font-weight:700; font-size:0.85rem; margin-bottom:10px; }
+
+  /* HANGMAN */
+  .hangman-clue{ font-size:0.92rem; color:var(--muted); margin-bottom:6px; text-align:center; max-width:420px; }
+  .hangman-word{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:1.4rem; font-weight:700; letter-spacing:2px; }
+  .hangman-word span{ min-width:24px; border-bottom:3px solid var(--accent); text-align:center; }
+  .hangman-face{ font-size:2rem; margin-bottom:6px; }
+  .hangman-keys{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; max-width:400px; margin:0 auto; padding:0 10px; }
+  .hangman-keys button{ background:var(--bg-card2); color:var(--text); border-radius:8px; padding:7px 0; font-weight:700; font-size:0.8rem; border:2px solid rgba(255,255,255,0.06); }
+  .hangman-keys button:disabled{ opacity:0.25; }
+  .hangman-keys button.correct{ background:var(--accent); color:#0b0920; }
+  .hangman-keys button.wrong{ background:var(--danger); color:#fff; opacity:0.5; }
+
+  /* RIDDLE / EMOJI / MATH shared option style */
+  .riddle-q{ font-size:1.02rem; line-height:1.5; max-width:480px; margin:0 auto 18px; text-align:center; }
+  .riddle-opts, .emoji-opts, .math-opts{ display:grid; grid-template-columns:1fr 1fr; gap:12px; width:min(92%,460px); }
+  .riddle-opts button, .emoji-opts button{ padding:14px 10px; border-radius:12px; background:var(--bg-card2); color:var(--text); font-size:0.86rem; font-weight:600; border:2px solid rgba(255,255,255,0.08); }
+  .riddle-opts button.correct, .emoji-opts button.correct, .math-opts button.correct{ background:var(--accent); color:#0b0920; border-color:var(--accent); }
+  .riddle-opts button.wrong, .emoji-opts button.wrong, .math-opts button.wrong{ background:var(--danger); color:#fff; border-color:var(--danger); }
+  .riddle-lives, .emoji-lives, .math-lives{ position:absolute; top:12px; right:14px; font-size:1.1rem; letter-spacing:4px; }
+
+  /* SLIDE PUZZLE */
+  .slide-grid{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:6px; padding:16px; }
+  .slide-tile{ background:linear-gradient(160deg,var(--accent),var(--bg-card)); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:700; color:#0b0920; cursor:pointer; transition:transform .1s; }
+  .slide-tile.blank{ background:transparent; cursor:default; box-shadow:none; }
+
+  /* EMOJI GUESS */
+  .emoji-display{ font-size:3.2rem; margin-bottom:22px; letter-spacing:8px; }
+
+  /* MATH RUSH */
+  .math-problem{ font-size:2.1rem; font-weight:700; font-family:'JetBrains Mono',monospace; margin-bottom:22px; }
+  .math-opts{ width:min(80%,360px); }
+  .math-opts button{ padding:14px; border-radius:12px; background:var(--bg-card2); color:var(--text); font-size:1.05rem; font-weight:700; border:2px solid rgba(255,255,255,0.08); font-family:'JetBrains Mono',monospace; }
+
+  /* ANAGRAM */
+  .anagram-hint{ color:var(--muted); font-size:0.88rem; margin-bottom:14px; text-align:center; max-width:400px; }
+  .anagram-answer{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; min-height:46px; margin-bottom:18px; }
+  .anagram-answer .slot{ width:36px; height:44px; border-bottom:3px solid var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.25rem; font-family:'JetBrains Mono',monospace; }
+  .anagram-tiles{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; max-width:420px; margin:0 auto; }
+  .anagram-tiles button{ width:38px; height:42px; border-radius:8px; background:var(--accent); color:#0b0920; font-weight:700; font-size:1.1rem; font-family:'JetBrains Mono',monospace; }
+  .anagram-tiles button:disabled{ opacity:0.15; }
+  .anagram-clear{ margin-top:14px; background:var(--bg-card2); color:var(--muted); padding:8px 16px; border-radius:10px; font-size:0.78rem; border:2px solid rgba(255,255,255,0.08); }
+
   @media (max-width:520px){ .play-area{ height:60vh; } }
+
+
+/* ===== EXTRA MINI GAMES PACK ===== */
+.story-area{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#68c5ff 0 66%,#7fc957 66%);font-family:Inter,sans-serif}
+.story-cloud{position:absolute;width:130px;height:42px;background:#fff;border-radius:50px;opacity:.8;top:12%;left:12%}
+.story-cloud:after{content:"";position:absolute;width:70px;height:55px;background:#fff;border-radius:50%;left:35px;top:-25px}
+.story-ground{position:absolute;left:0;right:0;bottom:0;height:24%;background:repeating-linear-gradient(45deg,#62aa45 0 18px,#55963c 18px 36px);border-top:7px solid #3c7734}
+.story-player{position:absolute;width:30px;height:42px;background:#e63d51;border-radius:8px;box-shadow:0 4px 0 #9f2938;z-index:5}
+.story-player:before{content:"";position:absolute;left:3px;top:-7px;width:24px;height:14px;border-radius:10px 10px 3px 3px;background:#bd2e40}
+.story-block{position:absolute;width:44px;height:44px;background:linear-gradient(135deg,#ffd15a,#e8902f);border:3px solid #9a5b22;border-radius:5px;box-shadow:inset 0 0 0 3px #ffe287}
+.story-coin{position:absolute;width:20px;height:20px;border-radius:50%;background:#ffe54e;border:3px solid #c59417;box-shadow:0 0 12px #ffe54e}
+.story-enemy{position:absolute;width:34px;height:27px;background:#653c30;border-radius:16px 16px 8px 8px;box-shadow:0 4px #40261e}
+.story-goal{position:absolute;width:10px;height:120px;background:#eee}
+.story-goal:after{content:"🏁";position:absolute;top:-29px;left:-11px;font-size:25px}
+.story-hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:10;font-weight:800;text-shadow:0 2px 4px #000}
+.simple-grid{position:absolute;inset:0;display:grid;gap:10px;padding:16px}
+.simple-cell{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.06);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;transition:.1s}
+.simple-cell.active{background:var(--accent);transform:scale(.95)}
+.card-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(90%,440px)}
+.choice{padding:18px;border-radius:15px;background:#251e54;border:2px solid #ffffff12;color:#fff;font-weight:800;cursor:pointer}
+.choice:hover{border-color:var(--accent)}
+.simple-input{background:#0b0920;border:2px solid var(--accent);color:#fff;border-radius:12px;padding:12px;font-size:1.2rem;text-align:center}
+.typing-word{font-family:monospace;font-size:clamp(1.8rem,8vw,3rem);letter-spacing:4px;margin-bottom:18px}
+.game-canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ===== LEADERBOARD & NICKNAME ===== */
+.lb-btn{
+  position:fixed; top:16px; left:16px; z-index:200;
+  background:linear-gradient(135deg, var(--yellow), var(--orange));
+  color:#1c1330; font-weight:700; font-size:0.85rem;
+  padding:10px 16px; border-radius:14px;
+  display:flex; align-items:center; gap:6px;
+  box-shadow:0 6px 18px -4px rgba(255,178,63,0.6), 0 0 0 2px rgba(255,255,255,0.15) inset;
+  transition:transform .15s;
+}
+.lb-btn:hover{ transform:translateY(-2px); }
+.lb-btn:active{ transform:translateY(1px); }
+
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(8,6,20,0.78);
+  display:flex; align-items:center; justify-content:center;
+  z-index:300; padding:20px; backdrop-filter:blur(3px);
+}
+.modal-overlay.hidden{ display:none; }
+.modal-box{
+  background:linear-gradient(160deg, var(--bg-card2), var(--bg-card));
+  border:2px solid rgba(255,255,255,0.08); border-radius:22px;
+  padding:26px 24px; width:min(94%, 460px); max-height:82vh; overflow-y:auto;
+  text-align:center; box-shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+}
+.modal-box h2{ margin:0 0 6px; font-size:1.5rem; background:linear-gradient(90deg, var(--yellow), var(--orange)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.modal-box p{ color:var(--muted); font-size:0.85rem; margin:0 0 18px; }
+.modal-box input[type="text"]{
+  width:100%; background:#0b0920; border:2px solid var(--purple); color:var(--text);
+  border-radius:12px; padding:12px 14px; font-size:1.05rem; text-align:center; margin-bottom:14px;
+}
+.lb-select{
+  width:100%; background:#0b0920; border:2px solid var(--purple); color:var(--text);
+  border-radius:12px; padding:10px 12px; font-size:0.95rem; margin-bottom:16px; font-family:'Inter',sans-serif;
+}
+.lb-close{
+  position:sticky; top:0; float:right; background:var(--bg-card); color:var(--muted);
+  border-radius:10px; padding:6px 12px; font-size:0.8rem; margin-bottom:8px;
+}
+.lb-list{ list-style:none; margin:0; padding:0; text-align:left; }
+.lb-list li{
+  display:flex; align-items:center; gap:12px; padding:10px 12px; margin-bottom:8px;
+  background:rgba(255,255,255,0.04); border-radius:12px; border:2px solid rgba(255,255,255,0.05);
+}
+.lb-list li .rank{ width:26px; font-weight:700; color:var(--yellow); text-align:center; flex-shrink:0; }
+.lb-list li.top1 .rank{ color:#ffd23f; font-size:1.2rem; }
+.lb-list li.top2 .rank{ color:#d7d7e8; }
+.lb-list li.top3 .rank{ color:#e0a35f; }
+.lb-list li .lb-name{ flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-list li .lb-score{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--accent, var(--yellow)); }
+.lb-empty{ color:var(--muted); font-size:0.9rem; padding:20px 0; }
 </style>
 </head>
 <body>
+<button class="lb-btn" id="lb-open-btn">🏆 Leaderboard</button>
+
+<div class="modal-overlay hidden" id="nick-modal">
+  <div class="modal-box">
+    <h2>👋 Siapa namamu?</h2>
+    <p>Nama ini dipakai supaya skormu tampil di papan peringkat.</p>
+    <input type="text" id="nick-input" maxlength="16" placeholder="Nama panggilan...">
+    <button class="big-btn" id="nick-save-btn" style="background:var(--yellow);width:100%">MULAI MAIN</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="lb-modal">
+  <div class="modal-box">
+    <button class="lb-close" id="lb-close-btn">✕ Tutup</button>
+    <h2>🏆 Papan Peringkat</h2>
+    <p>Lihat skor terbaik dari semua pemain.</p>
+    <select class="lb-select" id="lb-game-select"></select>
+    <ul class="lb-list" id="lb-list"></ul>
+  </div>
+</div>
+
 <div id="app">
 
+  <!-- ============ HUB ============ -->
   <div id="hub-screen">
     <div class="hub-header">
       <h1 class="hub-title">MINI MANIA</h1>
-      <p class="hub-sub">Pilih satu, langsung main!</p>
-      <p class="hub-count" id="hub-count"></p>
+      <p class="hub-sub" id="hub-sub-text">Pilih satu, langsung main!</p>
     </div>
     <div class="game-grid" id="game-grid"></div>
   </div>
 
+  <!-- ============ GAME SCREEN (shared shell) ============ -->
   <div class="game-screen" id="game-screen">
     <div class="game-topbar">
       <button class="back-btn" id="back-btn">&larr; Menu</button>
@@ -283,6 +744,7 @@
 <script>
 (function(){
 
+  /* ================= METADATA ================= */
   const GAMES = [
     { id:'tap',    name:'KETOK KILAT',   tag:'Reflex', color:'--pink',
       desc:'Ketuk lingkaran secepat mungkin sebelum waktu 15 detik habis!', icon:'⚡' },
@@ -294,6 +756,36 @@
       desc:'Pilih warna TULISANNYA, jangan tertipu arti katanya!', icon:'🧠' },
     { id:'whack',  name:'GEBUK KOTAK',   tag:'Reaksi', color:'--lime',
       desc:'Ketuk kotak yang menyala sebelum sempat menghilang. 3 nyawa!', icon:'🔨' },
+    { id:'snake',  name:'ULAR NEON',     tag:'Aksi', color:'--mint',
+      desc:'Kendalikan ular neon, makan orb, jangan tabrak badan sendiri.', icon:'🐍' },
+    { id:'fruit',  name:'TEBAS BUAH',    tag:'Aksi', color:'--rose',
+      desc:'Geser buat menebas buah yang terlempar. Hindari bomnya!', icon:'🍉' },
+    { id:'flappy', name:'TERBANG TERUS', tag:'Aksi', color:'--orange',
+      desc:'Ketuk buat terbang, selip di antara pipa sebanyak mungkin.', icon:'🐤' },
+    { id:'aim',    name:'BIDIK PRESISI', tag:'Reflex', color:'--rose',
+      desc:'Klik tepat di tengah target sebelum ia menghilang. Makin cepat, makin kecil!', icon:'🎯' },
+    { id:'reaction', name:'REAKSI KILAT', tag:'Reflex', color:'--danger',
+      desc:'Tunggu layar berubah hijau, lalu tap secepat mungkin. Jangan curang!', icon:'🥊' },
+    { id:'memory', name:'CARI PASANGAN', tag:'Memori', color:'--teal',
+      desc:'Buka 2 kartu, cari pasangan yang sama, selesaikan sebelum waktu habis.', icon:'🃏' },
+    { id:'numseq', name:'INGAT ANGKA',   tag:'Memori', color:'--gold',
+      desc:'Angka muncul sekilas — ketik ulang urutannya sebelum lupa!', icon:'🔢' },
+    { id:'oddone', name:'BEDA SENDIRI',  tag:'Fokus', color:'--cyan',
+      desc:'Temukan 1 ikon yang beda dari yang lain secepat mungkin.', icon:'👁️' },
+    { id:'slide15', name:'PUZZLE GESER', tag:'Puzzle', color:'--gold',
+      desc:'Geser ubin, susun angka 1-15 berurutan dengan langkah sesedikit mungkin.', icon:'🧩' },
+    { id:'merge2048', name:'GABUNG ANGKA', tag:'Puzzle', color:'--purple',
+      desc:'Geser buat gabungkan angka sama, kejar skor setinggi mungkin sebelum grid penuh.', icon:'🔷' },
+    { id:'quicksort', name:'SUSUN CEPAT', tag:'Puzzle', color:'--lime',
+      desc:'Urutkan angka acak dari kecil ke besar secepat mungkin dengan menukar posisi.', icon:'🔀' },
+    { id:'scramble', name:'ACAK KATA',   tag:'Kata', color:'--rose',
+      desc:'Susun ulang huruf acak jadi kata yang benar sebelum waktu habis.', icon:'🔤' },
+    { id:'mathrush', name:'HITUNG KILAT', tag:'Angka', color:'--orange',
+      desc:'Jawab soal matematika secepat mungkin, makin lama makin cepat!', icon:'➕' },
+    { id:'hilo',   name:'TEBAK LEBIH',   tag:'Angka', color:'--mint',
+      desc:'Tebak apakah kartu berikutnya lebih besar atau lebih kecil. Rentetkan kemenangan!', icon:'🎰' },
+
+
     { id:'catch',  name:'PANEN BUAH',    tag:'Tangkap', color:'--orange',
       desc:'Gerakkan keranjang, tangkap buah, hindari bom yang jatuh!', icon:'🧺' },
     { id:'timing', name:'METERAN PAS',   tag:'Presisi', color:'--sky',
@@ -306,10 +798,39 @@
       desc:'Miringkan papan, jaga bola tetap di atas selama mungkin.', icon:'⚖️' },
     { id:'rhythm', name:'KETUK IRAMA',   tag:'Irama', color:'--purple',
       desc:'Ketuk not yang turun tepat saat menyentuh garis. Jaga combo!', icon:'🎵' },
-    { id:'oddone', name:'CARI BEDA',     tag:'Fokus', color:'--lime',
-      desc:'Temukan satu ikon yang beda dari yang lain, secepatnya!', icon:'🔍' },
     { id:'numrush',name:'URUTAN ANGKA',  tag:'Reaksi', color:'--orange',
       desc:'Ketuk angka 1 sampai N berurutan sebelum waktu 45 detik habis.', icon:'🔢' },
+    { id:'story',  name:'MISTERI RUMAH TUA', tag:'Cerita', color:'--purple',
+      desc:'Jelajahi rumah tua misterius. Pilihanmu menentukan akhir cerita — ada 4 akhir berbeda!', icon:'🏚️' },
+    { id:'hangman',name:'TEBAK KATA',    tag:'Teka-teki', color:'--lime',
+      desc:'Tebak kata dari petunjuknya, huruf demi huruf, sebelum kesempatanmu habis.', icon:'🔤' },
+    { id:'riddle', name:'TEKA-TEKI LOGIKA', tag:'Teka-teki', color:'--pink',
+      desc:'Jawab teka-teki klasik secepat mungkin. Salah tiga kali, permainan usai!', icon:'❓' },
+    { id:'slide',  name:'PUZZLE GESER',  tag:'Puzzle', color:'--cyan',
+      desc:'Geser kotak angka kembali ke urutan 1-8 dengan gerakan sesedikit mungkin.', icon:'🧩' },
+    { id:'emoji',  name:'TEBAK EMOJI',   tag:'Teka-teki', color:'--yellow',
+      desc:'Tebak kata atau frasa dari kombinasi emoji yang ditampilkan.', icon:'💭' },
+    { id:'math',   name:'HITUNG KILAT',  tag:'Puzzle', color:'--orange',
+      desc:'Jawab soal hitung-hitungan secepat dan setepat mungkin sebelum waktu habis.', icon:'🧮' },
+    { id:'anagram',name:'SUSUN HURUF',   tag:'Puzzle', color:'--sky',
+      desc:'Susun huruf acak menjadi kata yang tepat sesuai petunjuknya.', icon:'🔀' },
+
+    { id:'mole', name:'GEBUK TIKUS', tag:'Reaksi', color:'--lime', desc:'Pukul tikus yang muncul secara acak sebelum waktu habis.', icon:'🐹' },
+    { id:'lights', name:'NYALAKAN LAMPU', tag:'Puzzle', color:'--yellow', desc:'Balik kotak dan tetangganya sampai seluruh papan menyala.', icon:'💡' },
+    { id:'colorhunt', name:'BURU WARNA', tag:'Fokus', color:'--cyan', desc:'Pilih warna yang diminta secepat mungkin.', icon:'🎨' },
+    { id:'typing', name:'KETIK CEPAT', tag:'Kata', color:'--rose', desc:'Ketik kata yang muncul dengan cepat dan tepat.', icon:'⌨️' },
+    { id:'coinflip', name:'KOIN BERUNTUNG', tag:'Keberuntungan', color:'--gold', desc:'Tebak sisi koin dan bangun rentetan kemenangan.', icon:'🪙' },
+    { id:'reaction2', name:'STOP DI TENGAH', tag:'Reflex', color:'--danger', desc:'Hentikan indikator sedekat mungkin dengan zona target.', icon:'🎯' },
+    { id:'memory3', name:'MEMORI 3X3', tag:'Memori', color:'--purple', desc:'Hafalkan kotak yang menyala lalu ulangi urutannya.', icon:'🧠' },
+    { id:'colororder', name:'URUTKAN WARNA', tag:'Puzzle', color:'--mint', desc:'Tekan warna sesuai urutan target.', icon:'🌈' },
+    { id:'dice', name:'DADU TEPAT', tag:'Angka', color:'--orange', desc:'Tebak hasil dadu berikutnya dan bangun streak.', icon:'🎲' },
+
+    { id:'balloon', name:'BALON MELETUS', tag:'Reaksi', color:'--rose', desc:'Pecahkan balon yang naik ke atas, hindari bomnya!', icon:'🎈' },
+    { id:'pianotile', name:'UBIN PIANO', tag:'Irama', color:'--cyan', desc:'Ketuk ubin di jalurnya sebelum melewati garis. 3 kali salah, selesai!', icon:'🎹' },
+    { id:'guessnum', name:'TEBAK ANGKA', tag:'Logika', color:'--lime', desc:'Tebak angka rahasia dari petunjuk lebih besar atau lebih kecil.', icon:'🔮' },
+    { id:'secretcode', name:'KODE RAHASIA', tag:'Logika', color:'--purple', desc:'Pecahkan kode 3 digit dari petunjuk tepat dan ada.', icon:'🔐' },
+    { id:'jump', name:'LOMPAT RINTANGAN', tag:'Aksi', color:'--mint', desc:'Lompati rintangan yang datang bertubi-tubi, bertahan selama mungkin!', icon:'🐸' },
+    { id:'wheel', name:'RODA KEBERUNTUNGAN', tag:'Keberuntungan', color:'--gold', desc:'Putar roda dan kumpulkan poin sebanyak mungkin dalam 8 putaran.', icon:'🎡' },
   ];
 
   const root = document.documentElement;
@@ -325,9 +846,109 @@
   const hudLabel2 = document.getElementById('hud-label-2');
   const hudValue2 = document.getElementById('hud-value-2');
   const backBtn = document.getElementById('back-btn');
-  document.getElementById('hub-count').textContent = GAMES.length + ' minigame siap dimainkan';
 
-  /* ---- audio feedback ---- */
+  /* ================= STORAGE (best scores) ================= */
+  async function getBest(id){
+    try{
+      const r = await window.storage.get('best:'+id, false);
+      return r ? JSON.parse(r.value).best : 0;
+    }catch(e){ return 0; }
+  }
+  async function setBest(id, val){
+    try{ await window.storage.set('best:'+id, JSON.stringify({best:val}), false); }catch(e){}
+  }
+
+  /* ================= PLAYER NAME (local) ================= */
+  async function getPlayerName(){
+    try{ const r = await window.storage.get('player:name', false); return r ? JSON.parse(r.value).name : null; }
+    catch(e){ return null; }
+  }
+  async function setPlayerName(name){
+    try{ await window.storage.set('player:name', JSON.stringify({name}), false); }catch(e){}
+  }
+
+  /* ================= LEADERBOARD (shared) ================= */
+  async function getLeaderboard(){
+    try{ const r = await window.storage.get('mm_leaderboard', true); return r ? JSON.parse(r.value) : []; }
+    catch(e){ return []; }
+  }
+  async function submitScore(gameId, score){
+    try{
+      const name = await getPlayerName();
+      if(!name || score<=0) return;
+      let list = await getLeaderboard();
+      const idx = list.findIndex(e=> e.name===name && e.gameId===gameId);
+      if(idx>=0){
+        if(score>list[idx].score) list[idx].score = score;
+      } else {
+        list.push({name, gameId, score});
+      }
+      if(list.length>2000) list = list.slice(list.length-2000);
+      await window.storage.set('mm_leaderboard', JSON.stringify(list), true);
+    }catch(e){}
+  }
+
+  /* ================= NICKNAME MODAL ================= */
+  const nickModal = document.getElementById('nick-modal');
+  const nickInput = document.getElementById('nick-input');
+  const nickSaveBtn = document.getElementById('nick-save-btn');
+  (async()=>{
+    const existing = await getPlayerName();
+    if(!existing) nickModal.classList.remove('hidden');
+  })();
+  async function saveNick(){
+    const v = nickInput.value.trim().slice(0,16);
+    if(!v) { nickInput.focus(); return; }
+    await setPlayerName(v);
+    nickModal.classList.add('hidden');
+  }
+  nickSaveBtn.addEventListener('click', saveNick);
+  nickInput.addEventListener('keydown', e=>{ if(e.key==='Enter') saveNick(); });
+
+  /* ================= LEADERBOARD MODAL ================= */
+  const lbModal = document.getElementById('lb-modal');
+  const lbOpenBtn = document.getElementById('lb-open-btn');
+  const lbCloseBtn = document.getElementById('lb-close-btn');
+  const lbSelect = document.getElementById('lb-game-select');
+  const lbListEl = document.getElementById('lb-list');
+
+  function buildLbSelect(){
+    lbSelect.innerHTML = '<option value="__overall__">🌟 Keseluruhan (semua game)</option>'
+      + GAMES.map(g=>`<option value="${g.id}">${g.icon} ${g.name}</option>`).join('');
+  }
+  buildLbSelect();
+
+  async function renderLeaderboard(){
+    const list = await getLeaderboard();
+    const sel = lbSelect.value;
+    let rows;
+    if(sel==='__overall__'){
+      const totals = {};
+      list.forEach(e=>{ totals[e.name] = (totals[e.name]||0) + e.score; });
+      rows = Object.keys(totals).map(name=>({name, score:totals[name]}));
+    } else {
+      rows = list.filter(e=>e.gameId===sel).map(e=>({name:e.name, score:e.score}));
+    }
+    rows.sort((a,b)=> b.score - a.score);
+    rows = rows.slice(0,10);
+    if(rows.length===0){
+      lbListEl.innerHTML = '<div class="lb-empty">Belum ada skor di sini. Jadilah yang pertama! 🚀</div>';
+      return;
+    }
+    const medals = ['🥇','🥈','🥉'];
+    lbListEl.innerHTML = rows.map((r,i)=>`
+      <li class="${i===0?'top1':i===1?'top2':i===2?'top3':''}">
+        <span class="rank">${medals[i] || (i+1)}</span>
+        <span class="lb-name">${r.name}</span>
+        <span class="lb-score">${r.score}</span>
+      </li>
+    `).join('');
+  }
+  lbOpenBtn.addEventListener('click', ()=>{ lbModal.classList.remove('hidden'); renderLeaderboard(); });
+  lbCloseBtn.addEventListener('click', ()=> lbModal.classList.add('hidden'));
+  lbSelect.addEventListener('change', renderLeaderboard);
+
+  /* ===== SHARED HELPERS FROM MINI MANIA ===== */
   let audioCtx;
   function beep(freq, dur, type, vol){
     try{
@@ -342,35 +963,44 @@
       osc.stop(audioCtx.currentTime + (dur||0.08));
     }catch(e){}
   }
-
-  /* ---- storage ---- */
-  async function getBest(id){
-    try{ const r = await window.storage.get('best:'+id, false); return r ? JSON.parse(r.value).best : 0; }
-    catch(e){ return 0; }
-  }
-  async function setBest(id, val){
-    try{ await window.storage.set('best:'+id, JSON.stringify({best:val}), false); }catch(e){}
+    async function getStoryFound(){
+    try{ const r = await window.storage.get('story:endings', false); return r ? JSON.parse(r.value) : []; }
+    catch(e){ return []; }
   }
 
-  /* ---- hub ---- */
+  /* ================= HUB RENDER ================= */
   function buildHub(){
+    const subEl = document.getElementById('hub-sub-text');
+    if(subEl) subEl.textContent = GAMES.length+' minigame, '+GAMES.length+' rasa seru. Pilih satu, langsung main!';
     GAMES.forEach(g=>{
       const card = document.createElement('div');
       card.className = 'game-card';
-      card.style.setProperty('--accent', 'var('+g.color+')');
-      card.innerHTML =
-        '<span class="icon">'+g.icon+'</span>'+
-        '<span class="tag">'+g.tag+'</span>'+
-        '<h3>'+g.name+'</h3>'+
-        '<p>'+g.desc+'</p>'+
-        '<div class="best">🏆 Rekor: <b id="best-'+g.id+'">–</b></div>';
+      card.style.setProperty('--accent', `var(${g.color})`);
+      card.innerHTML = `
+        <span class="icon">${g.icon}</span>
+        <span class="tag">${g.tag}</span>
+        <h3>${g.name}</h3>
+        <p>${g.desc}</p>
+        <div class="best">🏆 Rekor: <b id="best-${g.id}">–</b></div>
+      `;
       card.addEventListener('click', ()=> openGame(g));
       grid.appendChild(card);
-      getBest(g.id).then(v=>{ document.getElementById('best-'+g.id).textContent = v; });
+      if(g.id==='story'){
+        getStoryFound().then(found=>{
+          const el=document.getElementById('best-'+g.id);
+          if(el) el.textContent = found.length+'/4';
+        });
+      } else {
+        getBest(g.id).then(v=>{
+          const el=document.getElementById('best-'+g.id);
+          if(el) el.textContent = v;
+        });
+      }
     });
   }
   buildHub();
 
+  /* ================= SHARED SHELL CONTROL ================= */
   let activeStopFn = null;
   let currentGame = null;
 
@@ -378,14 +1008,16 @@
     currentGame = g;
     gameTitle.textContent = g.name;
     gameDesc.textContent = g.desc;
-    gameTitle.style.color = 'var('+g.color+')';
-    document.querySelectorAll('.hud .value').forEach(el=> el.style.color = 'var('+g.color+')');
-    document.querySelectorAll('.hud .readout').forEach(el=> el.style.borderColor = 'var('+g.color+')');
+    root.style.setProperty('--accent-global', `var(${g.color})`);
+    gameScreen.querySelectorAll('.hud .readout').forEach(el=> el.style.setProperty('--accent', `var(${g.color})`));
+    document.querySelectorAll('.hud .value').forEach(el=> el.style.color = `var(${g.color})`);
+    document.querySelectorAll('.hud .readout').forEach(el=> el.style.borderColor = `var(${g.color})`);
+    gameTitle.style.color = `var(${g.color})`;
     hubScreen.classList.add('hidden');
     gameScreen.classList.add('active');
     playArea.innerHTML = '';
     extraControls.innerHTML = '';
-    playArea.style.setProperty('--accent', 'var('+g.color+')');
+    playArea.style.setProperty('--accent', `var(${g.color})`);
     CONTROLLERS[g.id].init();
   }
 
@@ -395,10 +1027,17 @@
     gameScreen.classList.remove('active');
     hubScreen.classList.remove('hidden');
     if(currentGame){
-      getBest(currentGame.id).then(v=>{
-        const el = document.getElementById('best-'+currentGame.id);
-        if(el) el.textContent = v;
-      });
+      if(currentGame.id==='story'){
+        getStoryFound().then(found=>{
+          const el=document.getElementById('best-'+currentGame.id);
+          if(el) el.textContent = found.length+'/4';
+        });
+      } else {
+        getBest(currentGame.id).then(v=>{
+          const el = document.getElementById('best-'+currentGame.id);
+          if(el) el.textContent = v;
+        });
+      }
     }
   }
   backBtn.addEventListener('click', closeGame);
@@ -413,16 +1052,20 @@
       getBest(gameId).then(best=>{
         const isNew = score > best;
         if(isNew) setBest(gameId, score);
+        submitScore(gameId, score);
         const shownBest = isNew ? score : best;
         const msg = document.createElement('div');
         msg.className = 'center-msg end-msg';
-        msg.innerHTML =
-          '<h3>'+(isNew ? '🎉 Rekor Baru!' : 'Selesai!')+'</h3>'+
-          '<div class="final-score" style="color:var('+accentVar+')">'+score+'</div>'+
-          '<div class="best-note">'+(extraNote||'')+'Rekor terbaik: <b>'+shownBest+'</b></div>'+
-          '<button class="big-btn" id="replay-btn" style="background:var('+accentVar+')">Main Lagi</button>';
+        msg.innerHTML = `
+          <h3>${isNew ? '🎉 Rekor Baru!' : 'Selesai!'}</h3>
+          <div class="final-score" style="color:var(${accentVar})">${score}</div>
+          <div class="best-note">${extraNote || ''} Rekor terbaik: <b>${shownBest}</b></div>
+          <button class="big-btn" id="replay-btn" style="background:var(${accentVar})">Main Lagi</button>
+        `;
         playArea.appendChild(msg);
-        document.getElementById('replay-btn').addEventListener('click', ()=> resolve());
+        document.getElementById('replay-btn').addEventListener('click', ()=>{
+          resolve();
+        });
       });
     });
   }
@@ -431,15 +1074,16 @@
     playArea.innerHTML = '';
     const msg = document.createElement('div');
     msg.className = 'center-msg';
-    msg.innerHTML =
-      '<h3 class="display" style="font-size:1.35rem;margin:0;">'+title+'</h3>'+
-      '<p style="color:var(--muted);max-width:320px;margin:0;">'+sub+'</p>'+
-      '<button class="big-btn" style="background:var('+accentVar+')">'+btnLabel+'</button>';
+    msg.innerHTML = `
+      <h3 class="display" style="font-size:1.4rem;margin:0;">${title}</h3>
+      <p style="color:var(--muted);max-width:320px;margin:0;">${sub}</p>
+      <button class="big-btn" style="background:var(${accentVar})">${btnLabel}</button>
+    `;
     playArea.appendChild(msg);
     msg.querySelector('button').addEventListener('click', onStart);
   }
 
-  /* ================= 1. TAP RUSH ================= */
+  /* ================= GAME 1: TAP RUSH ================= */
   const TapRush = {
     init(){
       setHud('Skor', '0', 'Waktu', '15');
@@ -449,6 +1093,7 @@
       playArea.innerHTML = '';
       let score = 0, timeLeft = 15, spawnDelay = 900, running = true;
       let spawnTimeout = null, tickInterval = null;
+
       const spawn = ()=>{
         if(!running) return;
         playArea.querySelectorAll('.tap-target').forEach(t=>t.remove());
@@ -461,8 +1106,8 @@
         el.style.top = (Math.random()*maxY)+'px';
         el.addEventListener('pointerdown', ()=>{
           if(!running) return;
-          score++; hudValue1.textContent = score;
-          beep(700,0.06);
+          score++;
+          hudValue1.textContent = score;
           spawnDelay = Math.max(380, spawnDelay - 18);
           spawn();
         });
@@ -470,10 +1115,13 @@
         clearTimeout(spawnTimeout);
         spawnTimeout = setTimeout(spawn, spawnDelay + 700);
       };
+
       tickInterval = setInterval(()=>{
-        timeLeft--; hudValue2.textContent = timeLeft;
+        timeLeft--;
+        hudValue2.textContent = timeLeft;
         if(timeLeft<=0) finish();
       }, 1000);
+
       const finish = async ()=>{
         running = false;
         clearInterval(tickInterval); clearTimeout(spawnTimeout);
@@ -481,12 +1129,13 @@
         await endScreen('--pink', score, 'tap');
         this.start();
       };
+
       activeStopFn = ()=>{ running=false; clearInterval(tickInterval); clearTimeout(spawnTimeout); };
       spawn();
     }
   };
 
-  /* ================= 2. DODGE STORM ================= */
+  /* ================= GAME 2: DODGE STORM ================= */
   const DodgeStorm = {
     init(){
       setHud('Skor', '0', 'Nyawa', '❤❤❤');
@@ -494,7 +1143,11 @@
     },
     start(){
       playArea.innerHTML = '';
-      extraControls.innerHTML = '<div class="touch-controls"><button id="left-btn">◀</button><button id="right-btn">▶</button></div>';
+      extraControls.innerHTML = `
+        <div class="touch-controls">
+          <button id="left-btn">◀</button>
+          <button id="right-btn">▶</button>
+        </div>`;
       const areaW = playArea.clientWidth, areaH = playArea.clientHeight;
       const player = document.createElement('div');
       player.className = 'dodge-player';
@@ -519,8 +1172,10 @@
       document.addEventListener('keyup', keyUp);
 
       const lb = document.getElementById('left-btn'), rb = document.getElementById('right-btn');
-      lb.addEventListener('pointerdown', ()=>leftHeld=true); lb.addEventListener('pointerup', ()=>leftHeld=false); lb.addEventListener('pointerleave', ()=>leftHeld=false);
-      rb.addEventListener('pointerdown', ()=>rightHeld=true); rb.addEventListener('pointerup', ()=>rightHeld=false); rb.addEventListener('pointerleave', ()=>rightHeld=false);
+      const pressL = ()=> leftHeld=true, relL = ()=> leftHeld=false;
+      const pressR = ()=> rightHeld=true, relR = ()=> rightHeld=false;
+      lb.addEventListener('pointerdown', pressL); lb.addEventListener('pointerup', relL); lb.addEventListener('pointerleave', relL);
+      rb.addEventListener('pointerdown', pressR); rb.addEventListener('pointerup', relR); rb.addEventListener('pointerleave', relR);
 
       const updateLives = ()=>{ hudValue2.textContent = '❤'.repeat(lives) + '🖤'.repeat(3-lives); };
 
@@ -547,11 +1202,14 @@
         }
 
         const pTop = areaH - 30, pBottom = areaH - 10, pLeft = playerX, pRight = playerX+44;
-        obstacles.forEach(ob=>{ ob.y += ob.speed*dt; ob.el.style.left = ob.x+'px'; ob.el.style.top = ob.y+'px'; });
+        obstacles.forEach(ob=>{
+          ob.y += ob.speed*dt;
+          ob.el.style.left = ob.x+'px'; ob.el.style.top = ob.y+'px';
+        });
         obstacles = obstacles.filter(ob=>{
           const hit = ob.y+ob.size > pTop && ob.y < pBottom && ob.x+ob.size > pLeft && ob.x < pRight;
           if(hit){
-            lives--; updateLives(); beep(180,0.15,'sawtooth');
+            lives--; updateLives();
             ob.el.remove();
             if(lives<=0){ finish(); }
             return false;
@@ -562,6 +1220,7 @@
 
         score = Math.floor(elapsed/100);
         hudValue1.textContent = score;
+
         raf = requestAnimationFrame(loop);
       };
 
@@ -571,6 +1230,7 @@
         document.removeEventListener('keydown', keyDown);
         document.removeEventListener('keyup', keyUp);
       };
+
       const finish = async ()=>{
         cleanup();
         playArea.innerHTML = '';
@@ -578,27 +1238,31 @@
         await endScreen('--cyan', score, 'dodge');
         this.start();
       };
+
       activeStopFn = ()=>{ cleanup(); extraControls.innerHTML=''; };
       updateLives();
       raf = requestAnimationFrame(loop);
     }
   };
 
-  /* ================= 3. SIMON SEQUENCE ================= */
+  /* ================= GAME 3: SIMON SEQUENCE ================= */
   const Simon = {
     init(){
       setHud('Panjang', '0', 'Mode', 'Lihat');
       startMsg('--yellow', 'Ingat Urutannya', 'Perhatikan warna yang menyala, lalu ulangi urutannya dengan benar.', 'Mulai', ()=> this.start());
     },
     start(){
-      playArea.innerHTML = '<div class="simon-grid"><div class="simon-pad" data-i="0"></div><div class="simon-pad" data-i="1"></div><div class="simon-pad" data-i="2"></div><div class="simon-pad" data-i="3"></div></div>';
+      playArea.innerHTML = `<div class="simon-grid">
+        <div class="simon-pad" data-i="0"></div>
+        <div class="simon-pad" data-i="1"></div>
+        <div class="simon-pad" data-i="2"></div>
+        <div class="simon-pad" data-i="3"></div>
+      </div>`;
       const pads = [...playArea.querySelectorAll('.simon-pad')];
       let sequence = [], userStep = 0, accepting = false, running = true;
 
-      const lightPad = (i, dur)=> new Promise(res=>{
-        dur = dur || 420;
+      const lightPad = (i, dur=420)=> new Promise(res=>{
         pads[i].classList.add('lit');
-        beep(420+i*90,0.09);
         setTimeout(()=>{ pads[i].classList.remove('lit'); setTimeout(res, 140); }, dur);
       });
 
@@ -627,7 +1291,6 @@
           if(!accepting || !running) return;
           const i = +pad.dataset.i;
           pad.classList.add('lit');
-          beep(420+i*90,0.09);
           setTimeout(()=>pad.classList.remove('lit'), 200);
           if(i === sequence[userStep]){
             userStep++;
@@ -644,19 +1307,24 @@
 
       const finish = async ()=>{
         running = false; accepting = false;
-        beep(160,0.2,'sawtooth');
         const finalScore = sequence.length - 1;
-        await endScreen('--yellow', finalScore, 'simon', 'Panjang urutan tercapai. ');
+        await endScreen('--yellow', finalScore, 'simon', 'Panjang urutan tercapai.');
         this.start();
       };
+
       activeStopFn = ()=>{ running=false; accepting=false; };
       nextRound();
     }
   };
 
-  /* ================= 4. STROOP RUSH ================= */
+  /* ================= GAME 4: STROOP RUSH ================= */
   const Stroop = {
-    colors: [ {name:'MERAH', hex:'#ff3d81'}, {name:'BIRU', hex:'#2fe6d9'}, {name:'KUNING', hex:'#ffd23f'}, {name:'HIJAU', hex:'#9eff5b'} ],
+    colors: [
+      {name:'MERAH', hex:'#ff3d81'},
+      {name:'BIRU', hex:'#2fe6d9'},
+      {name:'KUNING', hex:'#ffd23f'},
+      {name:'HIJAU', hex:'#9eff5b'},
+    ],
     init(){
       setHud('Skor', '0', 'Nyawa', '❤❤❤');
       startMsg('--purple', 'Warna vs Kata', 'Layar akan menampilkan sebuah kata. Pilih tombol sesuai WARNA TULISANNYA, bukan artinya!', 'Mulai', ()=> this.start());
@@ -666,13 +1334,16 @@
       const render = ()=>{
         if(!running) return;
         const wordObj = this.colors[Math.floor(Math.random()*4)];
-        const colorObj = this.colors[Math.floor(Math.random()*4)];
-        playArea.innerHTML =
-          '<div class="center-msg" style="justify-content:center;">'+
-            '<div class="stroop-word" style="color:'+colorObj.hex+'">'+wordObj.name+'</div>'+
-            '<div class="stroop-answers">'+ this.colors.map(c=>'<button data-hex="'+c.hex+'" style="background:'+c.hex+'">'+c.name+'</button>').join('') +'</div>'+
-          '</div>'+
-          '<div class="stroop-lives mono">'+'❤'.repeat(lives)+'🖤'.repeat(3-lives)+'</div>';
+        let colorObj = this.colors[Math.floor(Math.random()*4)];
+        playArea.innerHTML = `
+          <div class="center-msg" style="justify-content:center;">
+            <div class="stroop-word" style="color:${colorObj.hex}">${wordObj.name}</div>
+            <div class="stroop-answers">
+              ${this.colors.map(c=>`<button data-hex="${c.hex}" style="background:${c.hex}">${c.name}</button>`).join('')}
+            </div>
+          </div>
+          <div class="stroop-lives mono">${'❤'.repeat(lives)}${'🖤'.repeat(3-lives)}</div>
+        `;
         const buttons = playArea.querySelectorAll('.stroop-answers button');
         let answered = false;
         buttons.forEach(btn=>{
@@ -681,16 +1352,18 @@
             answered = true;
             clearTimeout(timeout);
             if(btn.dataset.hex === colorObj.hex){
-              score++; hudValue1.textContent = score; beep(700,0.06);
+              score++; hudValue1.textContent = score;
               roundTimer = Math.max(900, roundTimer - 40);
               render();
-            } else { loseLife(); }
+            } else {
+              loseLife();
+            }
           });
         });
         timeout = setTimeout(()=>{ if(!answered) loseLife(); }, roundTimer);
       };
       const loseLife = ()=>{
-        lives--; beep(180,0.15,'sawtooth');
+        lives--;
         if(lives<=0){ finish(); } else { render(); }
       };
       const finish = async ()=>{
@@ -703,18 +1376,20 @@
     }
   };
 
-  /* ================= 5. WHACK STACK ================= */
+  /* ================= GAME 5: WHACK STACK ================= */
   const Whack = {
     init(){
       setHud('Skor', '0', 'Nyawa', '❤❤❤');
-      startMsg('--lime', 'Gebuk Kotak', 'Ketuk kotak yang menyala secepat mungkin sebelum ia padam. 3 kali meleset, permainan usai.', 'Mulai', ()=> this.start());
+      startMsg('--lime', 'Gebuk Kotak', 'Ketuk kotak yang menyala secepat mungkin sebelum ia padam. 3 kali meleset dan permainan usai.', 'Mulai', ()=> this.start());
     },
     start(){
-      playArea.innerHTML = '<div class="whack-grid">'+Array.from({length:9}).map((_,i)=>'<div class="whack-tile" data-i="'+i+'"></div>').join('')+'</div><div class="whack-lives mono"></div>';
+      playArea.innerHTML = `<div class="whack-grid">${Array.from({length:9}).map((_,i)=>`<div class="whack-tile" data-i="${i}"></div>`).join('')}</div><div class="whack-lives mono"></div>`;
       const tiles = [...playArea.querySelectorAll('.whack-tile')];
       const livesEl = playArea.querySelector('.whack-lives');
       let score = 0, lives = 3, running = true, litIndex = -1, litTimeout=null, roundDelay = 850;
+
       const updateLives = ()=>{ livesEl.textContent = '❤'.repeat(lives) + '🖤'.repeat(3-lives); };
+
       const light = ()=>{
         if(!running) return;
         if(litIndex>=0) tiles[litIndex].classList.remove('lit');
@@ -728,10 +1403,12 @@
           missLife();
         }, roundDelay);
       };
+
       const missLife = ()=>{
-        lives--; updateLives(); beep(180,0.15,'sawtooth');
+        lives--; updateLives();
         if(lives<=0){ finish(); } else { light(); }
       };
+
       tiles.forEach((tile, i)=>{
         tile.addEventListener('pointerdown', ()=>{
           if(!running) return;
@@ -739,25 +1416,978 @@
             clearTimeout(litTimeout);
             tile.classList.remove('lit');
             litIndex = -1;
-            score++; hudValue1.textContent = score; beep(760,0.07);
+            score++; hudValue1.textContent = score;
             roundDelay = Math.max(380, roundDelay - 15);
             light();
-          } else { missLife(); }
+          } else {
+            missLife();
+          }
         });
       });
+
       const finish = async ()=>{
         running = false; clearTimeout(litTimeout);
         await endScreen('--lime', score, 'whack');
         this.start();
       };
+
       activeStopFn = ()=>{ running=false; clearTimeout(litTimeout); };
       updateLives();
       light();
     }
   };
 
-  /* ================= 6. CATCH RUSH ================= */
-  const CatchRush = {
+  /* ================= GAME 6: ULAR NEON ================= */
+  const Snake = {
+    init(){
+      setHud('Skor', '0', 'Kecepatan', 'Normal');
+      startMsg('--mint', 'Ular Neon', 'Gunakan tombol panah / WASD, atau swipe di layar. Makan orb kuning, jangan tabrak dirimu sendiri!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      playArea.innerHTML = '';
+      const cell = 20;
+      const cols = Math.max(6, Math.floor(playArea.clientWidth / cell));
+      const rows = Math.max(6, Math.floor(playArea.clientHeight / cell));
+      let snake = [{x: Math.floor(cols/2), y: Math.floor(rows/2)}];
+      let dir = {x:1, y:0}, nextDir = {x:1, y:0};
+      let food = null, running = true, score = 0, tickMs = 160, tickTimeout = null;
+
+      const placeFood = ()=>{
+        let fx, fy;
+        do{ fx = Math.floor(Math.random()*cols); fy = Math.floor(Math.random()*rows); }
+        while(snake.some(s=> s.x===fx && s.y===fy));
+        food = {x:fx, y:fy};
+      };
+
+      const render = ()=>{
+        playArea.querySelectorAll('.snake-cell').forEach(e=> e.remove());
+        snake.forEach((s,i)=>{
+          const el = document.createElement('div');
+          el.className = 'snake-cell';
+          el.style.width = (cell-2)+'px'; el.style.height = (cell-2)+'px';
+          el.style.left = (s.x*cell+1)+'px'; el.style.top = (s.y*cell+1)+'px';
+          el.style.background = i===0 ? 'var(--mint)' : 'rgba(77,255,176,0.55)';
+          el.style.boxShadow = i===0 ? '0 0 10px var(--mint)' : 'none';
+          playArea.appendChild(el);
+        });
+        if(food){
+          const fEl = document.createElement('div');
+          fEl.className = 'snake-cell';
+          fEl.style.width = (cell-4)+'px'; fEl.style.height = (cell-4)+'px';
+          fEl.style.left = (food.x*cell+2)+'px'; fEl.style.top = (food.y*cell+2)+'px';
+          fEl.style.background = 'var(--yellow)'; fEl.style.boxShadow = '0 0 10px var(--yellow)'; fEl.style.borderRadius = '50%';
+          playArea.appendChild(fEl);
+        }
+      };
+
+      const tick = ()=>{
+        if(!running) return;
+        dir = nextDir;
+        const head = {x: snake[0].x+dir.x, y: snake[0].y+dir.y};
+        if(head.x<0 || head.x>=cols || head.y<0 || head.y>=rows || snake.some(s=> s.x===head.x && s.y===head.y)){
+          finish(); return;
+        }
+        snake.unshift(head);
+        if(food && head.x===food.x && head.y===food.y){
+          score++; hudValue1.textContent = score;
+          tickMs = Math.max(70, tickMs - 4);
+          placeFood();
+        } else {
+          snake.pop();
+        }
+        render();
+        tickTimeout = setTimeout(tick, tickMs);
+      };
+
+      const keyDown = e=>{
+        if((e.key==='ArrowUp'||e.key==='w'||e.key==='W') && dir.y!==1) nextDir = {x:0,y:-1};
+        else if((e.key==='ArrowDown'||e.key==='s'||e.key==='S') && dir.y!==-1) nextDir = {x:0,y:1};
+        else if((e.key==='ArrowLeft'||e.key==='a'||e.key==='A') && dir.x!==1) nextDir = {x:-1,y:0};
+        else if((e.key==='ArrowRight'||e.key==='d'||e.key==='D') && dir.x!==-1) nextDir = {x:1,y:0};
+      };
+      document.addEventListener('keydown', keyDown);
+
+      let touchStartX = 0, touchStartY = 0;
+      const onTouchStart = e=>{ touchStartX = e.clientX; touchStartY = e.clientY; };
+      const onTouchEnd = e=>{
+        const dx = e.clientX - touchStartX, dy = e.clientY - touchStartY;
+        if(Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+        if(Math.abs(dx) > Math.abs(dy)){
+          if(dx>0 && dir.x!==-1) nextDir = {x:1,y:0}; else if(dx<0 && dir.x!==1) nextDir = {x:-1,y:0};
+        } else {
+          if(dy>0 && dir.y!==-1) nextDir = {x:0,y:1}; else if(dy<0 && dir.y!==1) nextDir = {x:0,y:-1};
+        }
+      };
+      playArea.addEventListener('pointerdown', onTouchStart);
+      playArea.addEventListener('pointerup', onTouchEnd);
+
+      const cleanup = ()=>{
+        running = false; clearTimeout(tickTimeout);
+        document.removeEventListener('keydown', keyDown);
+        playArea.removeEventListener('pointerdown', onTouchStart);
+        playArea.removeEventListener('pointerup', onTouchEnd);
+      };
+      const finish = async ()=>{
+        cleanup();
+        await endScreen('--mint', score, 'snake');
+        this.start();
+      };
+      activeStopFn = ()=> cleanup();
+
+      placeFood();
+      render();
+      tickTimeout = setTimeout(tick, tickMs);
+    }
+  };
+
+  /* ================= GAME 7: TEBAS BUAH ================= */
+  const FruitSlice = {
+    emojis: ['🍉','🍊','🍇','🍓','🍍','🍎'],
+    init(){
+      setHud('Skor', '0', 'Nyawa', '❤❤❤');
+      startMsg('--rose', 'Tebas Buah!', 'Geser jarimu melewati buah untuk menebasnya. Awas jangan kena bom 💣!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      playArea.innerHTML = `<div class="fruit-lives mono"></div>`;
+      const livesEl = playArea.querySelector('.fruit-lives');
+      const areaW = playArea.clientWidth, areaH = playArea.clientHeight;
+      let items = [], running = true, score = 0, lives = 3, spawnDelay = 900, spawnTimeout = null, raf = null, lastTime = null;
+
+      const updateLives = ()=>{ livesEl.textContent = '❤'.repeat(lives) + '🖤'.repeat(3-lives); };
+
+      const loseLife = ()=>{
+        lives--; updateLives();
+        if(lives<=0) finish();
+      };
+
+      const spawn = ()=>{
+        if(!running) return;
+        const isBomb = Math.random() < 0.2;
+        const el = document.createElement('div');
+        el.className = 'fruit-item';
+        el.textContent = isBomb ? '💣' : this.emojis[Math.floor(Math.random()*this.emojis.length)];
+        const x = 30 + Math.random()*(areaW-60);
+        el.style.left = x+'px'; el.style.top = (areaH+30)+'px';
+        playArea.appendChild(el);
+        const vy = -(0.5+Math.random()*0.25), vx = (Math.random()-0.5)*0.15;
+        items.push({el, x, y: areaH+30, vx, vy, bomb: isBomb, sliced: false});
+        spawnDelay = Math.max(420, spawnDelay-15);
+        spawnTimeout = setTimeout(spawn, spawnDelay);
+      };
+
+      const loop = (t)=>{
+        if(!running) return;
+        if(lastTime===null) lastTime = t;
+        const dt = t - lastTime; lastTime = t;
+        items.forEach(it=>{
+          it.vy += 0.0006*dt;
+          it.x += it.vx*dt; it.y += it.vy*dt;
+          it.el.style.left = it.x+'px'; it.el.style.top = it.y+'px';
+        });
+        items = items.filter(it=>{
+          if(it.y < -60){
+            it.el.remove();
+            if(!it.sliced && !it.bomb) loseLife();
+            return false;
+          }
+          return true;
+        });
+        raf = requestAnimationFrame(loop);
+      };
+
+      let dragging = false;
+      const getPos = e=>{ const r = playArea.getBoundingClientRect(); return {x: e.clientX-r.left, y: e.clientY-r.top}; };
+      const trySlice = (x,y)=>{
+        items.forEach(it=>{
+          if(it.sliced) return;
+          const dx = x-it.x, dy = y-it.y;
+          if(Math.sqrt(dx*dx+dy*dy) < 32){
+            it.sliced = true;
+            it.el.style.transition = 'transform .2s, opacity .2s';
+            it.el.style.transform = 'scale(1.4) rotate(20deg)';
+            it.el.style.opacity = '0';
+            setTimeout(()=> it.el.remove(), 200);
+            items = items.filter(o=> o!==it);
+            if(it.bomb) loseLife();
+            else { score++; hudValue1.textContent = score; }
+          }
+        });
+      };
+      const onDown = e=>{ dragging = true; const p = getPos(e); trySlice(p.x, p.y); };
+      const onMove = e=>{ if(!dragging) return; const p = getPos(e); trySlice(p.x, p.y); };
+      const onUp = ()=>{ dragging = false; };
+      playArea.addEventListener('pointerdown', onDown);
+      playArea.addEventListener('pointermove', onMove);
+      playArea.addEventListener('pointerup', onUp);
+
+      const cleanup = ()=>{
+        running = false; clearTimeout(spawnTimeout); if(raf) cancelAnimationFrame(raf);
+        playArea.removeEventListener('pointerdown', onDown);
+        playArea.removeEventListener('pointermove', onMove);
+        playArea.removeEventListener('pointerup', onUp);
+      };
+      const finish = async ()=>{
+        cleanup();
+        items.forEach(it=> it.el.remove());
+        await endScreen('--rose', score, 'fruit');
+        this.start();
+      };
+      activeStopFn = ()=> cleanup();
+
+      updateLives();
+      spawn();
+      raf = requestAnimationFrame(loop);
+    }
+  };
+
+  /* ================= GAME 8: TERBANG TERUS ================= */
+  const Flappy = {
+    init(){
+      setHud('Skor', '0', 'Status', 'Siap');
+      startMsg('--orange', 'Terbang Terus', 'Ketuk layar untuk terbang naik. Selip di antara pipa sebanyak mungkin!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      playArea.innerHTML = '';
+      const areaW = playArea.clientWidth, areaH = playArea.clientHeight;
+      const bird = document.createElement('div');
+      bird.className = 'flappy-bird';
+      let birdY = areaH/2, vy = 0;
+      bird.style.left = '60px';
+      playArea.appendChild(bird);
+
+      let pipes = [], running = true, score = 0, lastSpawn = 0, spawnGap = 1500, raf = null, lastTime = null;
+      const gapSize = 150, bx = 60, bSize = 34;
+
+      const flap = ()=>{ vy = -0.32; };
+      playArea.addEventListener('pointerdown', flap);
+      const keyDown = e=>{ if(e.code==='Space') flap(); };
+      document.addEventListener('keydown', keyDown);
+
+      const spawnPipe = ()=>{
+        const gapY = 50 + Math.random()*(areaH-gapSize-100);
+        const topEl = document.createElement('div');
+        topEl.className = 'flappy-pipe';
+        topEl.style.left = areaW+'px'; topEl.style.top = '0px'; topEl.style.height = gapY+'px';
+        const botEl = document.createElement('div');
+        botEl.className = 'flappy-pipe';
+        botEl.style.left = areaW+'px'; botEl.style.top = (gapY+gapSize)+'px'; botEl.style.height = (areaH-gapY-gapSize)+'px';
+        playArea.appendChild(topEl); playArea.appendChild(botEl);
+        pipes.push({x: areaW, gapY, passed: false, topEl, botEl});
+      };
+
+      const loop = (t)=>{
+        if(!running) return;
+        if(lastTime===null) lastTime = t;
+        const dt = t - lastTime; lastTime = t;
+
+        vy += 0.0011*dt;
+        birdY += vy*dt;
+        bird.style.top = birdY+'px';
+        bird.style.transform = `rotate(${Math.max(-25, Math.min(70, vy*60))}deg)`;
+
+        if(birdY < 0 || birdY > areaH-34){ finish(); return; }
+
+        if(t - lastSpawn > spawnGap){ lastSpawn = t; spawnPipe(); }
+
+        let dead = false;
+        pipes.forEach(p=>{
+          p.x -= 0.16*dt;
+          p.topEl.style.left = p.x+'px'; p.botEl.style.left = p.x+'px';
+          if(!p.passed && p.x+52 < bx){ p.passed = true; score++; hudValue1.textContent = score; }
+          const hitX = bx+bSize > p.x && bx < p.x+52;
+          if(hitX){
+            const hitTop = birdY < p.gapY;
+            const hitBot = birdY+bSize > p.gapY+gapSize;
+            if(hitTop || hitBot) dead = true;
+          }
+        });
+        if(dead){ finish(); return; }
+
+        pipes = pipes.filter(p=>{
+          if(p.x < -60){ p.topEl.remove(); p.botEl.remove(); return false; }
+          return true;
+        });
+
+        raf = requestAnimationFrame(loop);
+      };
+
+      const cleanup = ()=>{
+        running = false;
+        if(raf) cancelAnimationFrame(raf);
+        playArea.removeEventListener('pointerdown', flap);
+        document.removeEventListener('keydown', keyDown);
+      };
+      const finish = async ()=>{
+        cleanup();
+        playArea.innerHTML = '';
+        await endScreen('--orange', score, 'flappy');
+        this.start();
+      };
+      activeStopFn = ()=> cleanup();
+
+      raf = requestAnimationFrame(loop);
+    }
+  };
+
+  /* ================= GAME 9: BIDIK PRESISI ================= */
+  const AimTrainer = {
+    init(){
+      setHud('Skor', '0', 'Waktu', '20');
+      startMsg('--rose', 'Bidik Presisi', 'Klik target sebelum waktu 20 detik habis. Klik meleset = waktu berkurang!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      playArea.innerHTML = '';
+      let score = 0, timeLeft = 20, running = true, size = 70, tickInterval = null;
+
+      const spawn = ()=>{
+        if(!running) return;
+        playArea.querySelectorAll('.aim-target').forEach(t=> t.remove());
+        const el = document.createElement('div');
+        el.className = 'aim-target';
+        el.style.width = size+'px'; el.style.height = size+'px';
+        const maxX = playArea.clientWidth-size, maxY = playArea.clientHeight-size;
+        el.style.left = (Math.random()*maxX)+'px'; el.style.top = (Math.random()*maxY)+'px';
+        el.addEventListener('pointerdown', (e)=>{
+          e.stopPropagation();
+          if(!running) return;
+          score++; hudValue1.textContent = score;
+          size = Math.max(30, size-1.3);
+          spawn();
+        });
+        playArea.appendChild(el);
+      };
+
+      const onMiss = ()=>{
+        if(!running) return;
+        timeLeft = Math.max(0, timeLeft-1);
+        hudValue2.textContent = timeLeft;
+        if(timeLeft<=0) finish();
+      };
+      playArea.addEventListener('pointerdown', onMiss);
+
+      tickInterval = setInterval(()=>{
+        timeLeft--; hudValue2.textContent = timeLeft;
+        if(timeLeft<=0) finish();
+      }, 1000);
+
+      const cleanup = ()=>{
+        running = false; clearInterval(tickInterval);
+        playArea.removeEventListener('pointerdown', onMiss);
+      };
+      const finish = async ()=>{
+        cleanup();
+        playArea.innerHTML = '';
+        await endScreen('--rose', score, 'aim');
+        this.start();
+      };
+      activeStopFn = ()=> cleanup();
+
+      spawn();
+    }
+  };
+
+  /* ================= GAME 10: REAKSI KILAT ================= */
+  const Reaction = {
+    init(){
+      setHud('Ronde', '0/5', 'Status', 'Siap');
+      startMsg('--danger', 'Reaksi Kilat', 'Tunggu layar hijau lalu tap secepat mungkin. Tap sebelum hijau = gagal ronde!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      let round = 0, totalRounds = 5, times = [], running = true, timeoutId = null, waitingGreen = false, greenAt = 0;
+      const box = document.createElement('div');
+      box.className = 'reaction-box';
+      box.style.background = '#2a1030';
+      playArea.innerHTML = '';
+      playArea.appendChild(box);
+
+      const nextRound = ()=>{
+        if(!running) return;
+        round++;
+        hudValue1.textContent = round+'/'+totalRounds;
+        waitingGreen = false;
+        box.style.background = '#2a1030';
+        box.innerHTML = `<div class="display" style="font-size:1.4rem;">Tunggu warna hijau...</div>`;
+        const delay = 1000 + Math.random()*2200;
+        timeoutId = setTimeout(()=>{
+          if(!running) return;
+          waitingGreen = true;
+          greenAt = performance.now();
+          box.style.background = 'var(--lime)';
+          box.innerHTML = `<div class="display" style="font-size:1.6rem;color:#0b0920;">TAP SEKARANG!</div>`;
+        }, delay);
+      };
+
+      box.addEventListener('pointerdown', ()=>{
+        if(!running) return;
+        if(!waitingGreen){
+          clearTimeout(timeoutId);
+          times.push(1200);
+          box.style.background = 'var(--danger)';
+          box.innerHTML = `<div class="display" style="font-size:1.3rem;">Kecepetan! Tunggu hijau ya.</div>`;
+          setTimeout(()=>{ if(!running) return; if(round<totalRounds) nextRound(); else finish(); }, 700);
+          return;
+        }
+        const rt = performance.now() - greenAt;
+        times.push(rt);
+        waitingGreen = false;
+        box.style.background = '#2a1030';
+        box.innerHTML = `<div class="display" style="font-size:1.3rem;">${Math.round(rt)} ms</div>`;
+        setTimeout(()=>{ if(!running) return; if(round<totalRounds) nextRound(); else finish(); }, 500);
+      });
+
+      const finish = async ()=>{
+        running = false; clearTimeout(timeoutId);
+        const avg = times.reduce((a,b)=>a+b,0)/times.length;
+        const score = Math.max(0, Math.round(1000-avg));
+        playArea.innerHTML = '';
+        await endScreen('--danger', score, 'reaction', `Rata-rata ${Math.round(avg)} ms.`);
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; clearTimeout(timeoutId); };
+
+      nextRound();
+    }
+  };
+
+  /* ================= GAME 11: CARI PASANGAN ================= */
+  const MemoryMatch = {
+    emojis: ['🍒','⭐','🍀','🔥','💎','🌙'],
+    init(){
+      setHud('Skor', '0', 'Waktu', '45');
+      startMsg('--teal', 'Cari Pasangan', 'Buka 2 kartu, temukan semua pasangan sebelum waktu 45 detik habis.', 'Mulai', ()=> this.start());
+    },
+    start(){
+      const pairs = [...this.emojis, ...this.emojis];
+      for(let i=pairs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pairs[i],pairs[j]]=[pairs[j],pairs[i]]; }
+      playArea.innerHTML = `<div class="memory-grid" style="grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,1fr);"></div>`;
+      const grid = playArea.querySelector('.memory-grid');
+      let score = 0, timeLeft = 45, running = true, tickInterval = null, first = null, second = null, lock = false, matchedCount = 0;
+
+      pairs.forEach((emoji, i)=>{
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.dataset.i = i;
+        card.dataset.emoji = emoji;
+        grid.appendChild(card);
+        card.addEventListener('pointerdown', ()=>{
+          if(!running || lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          card.classList.add('flipped');
+          card.textContent = emoji;
+          if(!first){ first = card; return; }
+          second = card;
+          lock = true;
+          if(first.dataset.emoji === second.dataset.emoji){
+            first.classList.add('matched'); second.classList.add('matched');
+            score += 10; hudValue1.textContent = score;
+            matchedCount++;
+            first = null; second = null; lock = false;
+            if(matchedCount === pairs.length/2){
+              score += timeLeft*3; hudValue1.textContent = score;
+              finish();
+            }
+          } else {
+            setTimeout(()=>{
+              first.classList.remove('flipped'); first.textContent = '';
+              second.classList.remove('flipped'); second.textContent = '';
+              first = null; second = null; lock = false;
+            }, 650);
+          }
+        });
+      });
+
+      tickInterval = setInterval(()=>{
+        timeLeft--; hudValue2.textContent = timeLeft;
+        if(timeLeft<=0) finish();
+      }, 1000);
+
+      const finish = async ()=>{
+        running = false; clearInterval(tickInterval);
+        await endScreen('--teal', score, 'memory');
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; clearInterval(tickInterval); };
+    }
+  };
+
+  /* ================= GAME 12: INGAT ANGKA ================= */
+  const NumberMemory = {
+    init(){
+      setHud('Panjang', '0', 'Mode', 'Lihat');
+      startMsg('--gold', 'Ingat Angka', 'Angka akan tampil sebentar. Ingat lalu ketik ulang urutannya dengan benar!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      let length = 3, running = true;
+      const playRound = ()=>{
+        if(!running) return;
+        const seq = Array.from({length}, ()=> Math.floor(Math.random()*10)).join('');
+        hudValue1.textContent = length;
+        hudValue2.textContent = 'Lihat';
+        playArea.innerHTML = `<div class="center-msg"><div class="numseq-display mono">${seq}</div></div>`;
+        const showTime = Math.min(2800, 900 + length*300);
+        setTimeout(()=>{
+          if(!running) return;
+          hudValue2.textContent = 'Ketik';
+          playArea.innerHTML = `<div class="center-msg">
+            <div class="numseq-display mono">${'•'.repeat(length)}</div>
+            <input class="numseq-input" id="numseq-input" inputmode="numeric" pattern="[0-9]*" maxlength="${length}" autocomplete="off" placeholder="Ketik angkanya">
+            <button class="big-btn" id="numseq-submit" style="background:var(--gold)">Kirim</button>
+          </div>`;
+          const input = playArea.querySelector('#numseq-input');
+          input.focus();
+          const submit = ()=>{
+            if(!running) return;
+            if(input.value === seq){ length++; playRound(); }
+            else { finish(length-1); }
+          };
+          playArea.querySelector('#numseq-submit').addEventListener('pointerdown', submit);
+          input.addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+        }, showTime);
+      };
+      const finish = async (finalScore)=>{
+        running = false;
+        await endScreen('--gold', finalScore, 'numseq', 'Panjang urutan tercapai.');
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; };
+      playRound();
+    }
+  };
+
+  /* ================= GAME 13: BEDA SENDIRI ================= */
+  const OddOneOut = {
+    icons: ['●','■','▲','◆','★'],
+    init(){
+      setHud('Skor', '0', 'Nyawa', '❤❤❤');
+      startMsg('--cyan', 'Beda Sendiri', 'Temukan 1 ikon yang berbeda dari yang lain secepat mungkin sebelum waktu habis.', 'Mulai', ()=> this.start());
+    },
+    start(){
+      let score = 0, lives = 3, running = true, gridSize = 9, roundTime = 3000, timeout = null;
+      const render = ()=>{
+        if(!running) return;
+        const icon = this.icons[Math.floor(Math.random()*this.icons.length)];
+        const oddIndex = Math.floor(Math.random()*gridSize);
+        const cols = Math.round(Math.sqrt(gridSize));
+        const rows = Math.ceil(gridSize/cols);
+        const hue = Math.floor(Math.random()*360);
+        const normalColor = `hsl(${hue},70%,65%)`;
+        const oddColor = `hsl(${(hue+40)%360},70%,65%)`;
+        playArea.innerHTML = `<div class="odd-grid" style="grid-template-columns:repeat(${cols},1fr); grid-template-rows:repeat(${rows},1fr);"></div>
+          <div class="stroop-lives mono">${'❤'.repeat(lives)}${'🖤'.repeat(3-lives)}</div>`;
+        const grid = playArea.querySelector('.odd-grid');
+        let answered = false;
+        for(let i=0;i<gridSize;i++){
+          const cell = document.createElement('div');
+          cell.className = 'odd-item';
+          cell.textContent = icon;
+          cell.style.color = i===oddIndex ? oddColor : normalColor;
+          cell.addEventListener('pointerdown', ()=>{
+            if(answered || !running) return;
+            answered = true;
+            clearTimeout(timeout);
+            if(i===oddIndex){
+              score++; hudValue1.textContent = score;
+              gridSize = Math.min(30, gridSize+2);
+              roundTime = Math.max(1200, roundTime-90);
+              render();
+            } else {
+              loseLife();
+            }
+          });
+          grid.appendChild(cell);
+        }
+        timeout = setTimeout(()=>{ if(!answered) loseLife(); }, roundTime);
+      };
+      const loseLife = ()=>{
+        lives--;
+        if(lives<=0) finish(); else render();
+      };
+      const finish = async ()=>{
+        running = false; clearTimeout(timeout);
+        await endScreen('--cyan', score, 'oddone');
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; clearTimeout(timeout); };
+      render();
+    }
+  };
+
+  /* ================= GAME 14: PUZZLE GESER ================= */
+  const SlidePuzzle = {
+    init(){
+      setHud('Langkah', '0', 'Target', '1-15 →');
+      startMsg('--gold', 'Puzzle Geser', 'Ketuk ubin di sebelah kotak kosong untuk menggesernya. Susun 1-15 berurutan!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      const size = 4;
+      const validMoves = (idx)=>{
+        const r = Math.floor(idx/size), c = idx%size, res = [];
+        if(r>0) res.push(idx-size);
+        if(r<size-1) res.push(idx+size);
+        if(c>0) res.push(idx-1);
+        if(c<size-1) res.push(idx+1);
+        return res;
+      };
+      let tiles = Array.from({length: size*size-1}, (_,i)=> i+1); tiles.push(0);
+      let emptyIdx = tiles.length-1;
+      for(let i=0;i<300;i++){
+        const moves = validMoves(emptyIdx);
+        const m = moves[Math.floor(Math.random()*moves.length)];
+        [tiles[emptyIdx], tiles[m]] = [tiles[m], tiles[emptyIdx]];
+        emptyIdx = m;
+      }
+      let moves = 0, running = true;
+      const isSolved = ()=> tiles.slice(0,-1).every((v,i)=> v===i+1) && tiles[tiles.length-1]===0;
+      const render = ()=>{
+        playArea.innerHTML = `<div class="slide-grid" style="grid-template-columns:repeat(${size},1fr); grid-template-rows:repeat(${size},1fr);"></div>`;
+        const grid = playArea.querySelector('.slide-grid');
+        tiles.forEach((val, i)=>{
+          const t = document.createElement('div');
+          t.className = 'slide-tile' + (val===0 ? ' empty' : '');
+          t.textContent = val===0 ? '' : val;
+          t.addEventListener('pointerdown', ()=>{
+            if(!running || val===0) return;
+            const emptyI = tiles.indexOf(0);
+            const vm = validMoves(emptyI);
+            if(vm.includes(i)){
+              [tiles[i], tiles[emptyI]] = [tiles[emptyI], tiles[i]];
+              moves++; hudValue1.textContent = moves;
+              render();
+              if(isSolved()) finish();
+            }
+          });
+          grid.appendChild(t);
+        });
+      };
+      const finish = async ()=>{
+        running = false;
+        const score = Math.max(20, 400-moves*3);
+        await endScreen('--gold', score, 'slide15', `${moves} langkah.`);
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; };
+      render();
+    }
+  };
+
+  /* ================= GAME 15: GABUNG ANGKA ================= */
+  const Merge2048 = {
+    init(){
+      setHud('Skor', '0', 'Target', '2048');
+      startMsg('--purple', 'Gabung Angka', 'Geser (swipe) atau pakai panah untuk menggabungkan angka yang sama. Kejar skor tertinggi!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      const size = 4;
+      let grid = Array.from({length: size}, ()=> Array(size).fill(0));
+      let score = 0, running = true;
+
+      const addRandom = ()=>{
+        const empty = [];
+        for(let r=0;r<size;r++) for(let c=0;c<size;c++) if(grid[r][c]===0) empty.push([r,c]);
+        if(!empty.length) return;
+        const [r,c] = empty[Math.floor(Math.random()*empty.length)];
+        grid[r][c] = Math.random()<0.9 ? 2 : 4;
+      };
+      const colorFor = v=>{
+        const map = {2:'#3a3570',4:'#4a4390',8:'#8c6bff',16:'#ff8c42',32:'#ff6ba3',64:'#ff3d81',128:'#ffd23f',256:'#9eff5b',512:'#4dffb0',1024:'#3fc7ff',2048:'#ffb86b'};
+        return map[v] || '#ffffff';
+      };
+      const render = ()=>{
+        playArea.innerHTML = `<div class="merge-grid"></div>`;
+        const gridEl = playArea.querySelector('.merge-grid');
+        for(let r=0;r<size;r++) for(let c=0;c<size;c++){
+          const v = grid[r][c];
+          const cell = document.createElement('div');
+          cell.className = 'merge-cell';
+          if(v){ cell.textContent = v; cell.style.background = colorFor(v); cell.style.color = v<=4 ? 'var(--text)' : '#0b0920'; }
+          gridEl.appendChild(cell);
+        }
+      };
+      const slideLine = (line)=>{
+        let arr = line.filter(v=> v!==0);
+        for(let i=0;i<arr.length-1;i++){
+          if(arr[i]===arr[i+1]){ arr[i]*=2; score+=arr[i]; arr.splice(i+1,1); }
+        }
+        while(arr.length<size) arr.push(0);
+        return arr;
+      };
+      const move = (dir)=>{
+        if(!running) return;
+        const before = JSON.stringify(grid);
+        if(dir==='left'){ for(let r=0;r<size;r++){ grid[r] = slideLine(grid[r]); } }
+        else if(dir==='right'){ for(let r=0;r<size;r++){ grid[r] = slideLine(grid[r].slice().reverse()).reverse(); } }
+        else if(dir==='up'){ for(let c=0;c<size;c++){ const col = grid.map(row=>row[c]); const nc = slideLine(col); for(let r=0;r<size;r++) grid[r][c]=nc[r]; } }
+        else if(dir==='down'){ for(let c=0;c<size;c++){ const col = grid.map(row=>row[c]).reverse(); const nc = slideLine(col).reverse(); for(let r=0;r<size;r++) grid[r][c]=nc[r]; } }
+        const moved = JSON.stringify(grid) !== before;
+        if(moved){
+          addRandom();
+          hudValue1.textContent = score;
+          render();
+          if(isGameOver()) finish();
+        }
+      };
+      const isGameOver = ()=>{
+        for(let r=0;r<size;r++) for(let c=0;c<size;c++){
+          if(grid[r][c]===0) return false;
+          if(c<size-1 && grid[r][c]===grid[r][c+1]) return false;
+          if(r<size-1 && grid[r][c]===grid[r+1][c]) return false;
+        }
+        return true;
+      };
+      const keyDown = e=>{
+        if(e.key==='ArrowLeft') move('left');
+        else if(e.key==='ArrowRight') move('right');
+        else if(e.key==='ArrowUp') move('up');
+        else if(e.key==='ArrowDown') move('down');
+      };
+      document.addEventListener('keydown', keyDown);
+
+      let sx=0, sy=0;
+      const onDown = e=>{ sx = e.clientX; sy = e.clientY; };
+      const onUp = e=>{
+        const dx = e.clientX-sx, dy = e.clientY-sy;
+        if(Math.abs(dx)<20 && Math.abs(dy)<20) return;
+        if(Math.abs(dx)>Math.abs(dy)) move(dx>0?'right':'left'); else move(dy>0?'down':'up');
+      };
+      playArea.addEventListener('pointerdown', onDown);
+      playArea.addEventListener('pointerup', onUp);
+
+      const cleanup = ()=>{
+        running = false;
+        document.removeEventListener('keydown', keyDown);
+        playArea.removeEventListener('pointerdown', onDown);
+        playArea.removeEventListener('pointerup', onUp);
+      };
+      const finish = async ()=>{
+        cleanup();
+        await endScreen('--purple', score, 'merge2048');
+        this.start();
+      };
+      activeStopFn = ()=> cleanup();
+
+      addRandom(); addRandom();
+      render();
+    }
+  };
+
+  /* ================= GAME 16: SUSUN CEPAT ================= */
+  const QuickSort = {
+    init(){
+      setHud('Skor', '0', 'Tukar', '0');
+      startMsg('--lime', 'Susun Cepat', 'Ketuk dua angka untuk menukar posisinya. Urutkan dari kecil ke besar secepat mungkin!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      const n = 7;
+      let arr = Array.from({length:n}, (_,i)=> i+1);
+      do{
+        for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+      } while(arr.every((v,i)=> v===i+1));
+
+      let running = true, swaps = 0, picked = null, startTime = performance.now();
+      const render = ()=>{
+        playArea.innerHTML = `<div class="sort-row"></div>`;
+        const row = playArea.querySelector('.sort-row');
+        arr.forEach((v,i)=>{
+          const chip = document.createElement('div');
+          chip.className = 'sort-chip' + (picked===i ? ' picked' : '');
+          chip.textContent = v;
+          chip.addEventListener('pointerdown', ()=>{
+            if(!running) return;
+            if(picked===null){ picked = i; render(); return; }
+            if(picked===i){ picked = null; render(); return; }
+            [arr[picked], arr[i]] = [arr[i], arr[picked]];
+            swaps++; hudValue2.textContent = swaps;
+            picked = null;
+            render();
+            if(arr.every((v2,idx)=> v2===idx+1)) finish();
+          });
+          row.appendChild(chip);
+        });
+      };
+      const finish = async ()=>{
+        running = false;
+        const elapsedSec = (performance.now()-startTime)/1000;
+        const score = Math.max(10, Math.round(500 - elapsedSec*15 - swaps*5));
+        await endScreen('--lime', score, 'quicksort', `${swaps} tukar, ${elapsedSec.toFixed(1)} detik.`);
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; };
+      render();
+    }
+  };
+
+  /* ================= GAME 17: ACAK KATA ================= */
+  const WordScramble = {
+    words: ['RUMAH','MOBIL','BUKU','MEJA','KURSI','SEKOLAH','KOMPUTER','TELEPON','JENDELA','GUNUNG','LAUTAN','BINTANG','BUNGA','KUCING','ANJING','BURUNG','MATAHARI','AWAN','SUNGAI','JALAN','PASAR','WARNA','MUSIK','LAPTOP','KAMERA'],
+    init(){
+      setHud('Skor', '0', 'Nyawa', '❤❤❤');
+      startMsg('--rose', 'Acak Kata', 'Susun ulang huruf yang teracak menjadi kata yang benar. 3 nyawa, waktu terbatas tiap kata!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      let score = 0, lives = 3, running = true, used = [], timeout = null;
+      const scramble = (word)=>{
+        let arr = word.split('');
+        do{
+          for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+        } while(arr.join('')===word && word.length>1);
+        return arr;
+      };
+      const pickWord = ()=>{
+        const avail = this.words.filter(w=> !used.includes(w));
+        const pool = avail.length ? avail : this.words;
+        const w = pool[Math.floor(Math.random()*pool.length)];
+        used.push(w);
+        if(used.length > this.words.length) used = [w];
+        return w;
+      };
+      const render = ()=>{
+        if(!running) return;
+        const word = pickWord();
+        const letters = scramble(word);
+        const roundTime = 12000;
+        playArea.innerHTML = `<div class="center-msg">
+          <div class="scramble-letters">${letters.map(l=>`<div class="scramble-letter">${l}</div>`).join('')}</div>
+          <input class="scramble-input" id="scramble-input" autocomplete="off" placeholder="Ketik jawabanmu" maxlength="${word.length}">
+          <button class="big-btn" id="scramble-submit" style="background:var(--rose)">Cek</button>
+        </div>
+        <div class="stroop-lives mono">${'❤'.repeat(lives)}${'🖤'.repeat(3-lives)}</div>`;
+        const input = playArea.querySelector('#scramble-input');
+        input.focus();
+        let answered = false;
+        const submit = ()=>{
+          if(answered || !running) return;
+          answered = true;
+          clearTimeout(timeout);
+          if(input.value.trim().toUpperCase() === word){ score++; hudValue1.textContent = score; render(); }
+          else { loseLife(); }
+        };
+        playArea.querySelector('#scramble-submit').addEventListener('pointerdown', submit);
+        input.addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+        timeout = setTimeout(()=>{ if(!answered){ answered = true; loseLife(); } }, roundTime);
+      };
+      const loseLife = ()=>{
+        lives--;
+        if(lives<=0) finish(); else render();
+      };
+      const finish = async ()=>{
+        running = false; clearTimeout(timeout);
+        await endScreen('--rose', score, 'scramble');
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; clearTimeout(timeout); };
+      render();
+    }
+  };
+
+  /* ================= GAME 18: HITUNG KILAT ================= */
+  const MathRush = {
+    init(){
+      setHud('Skor', '0', 'Nyawa', '❤❤❤');
+      startMsg('--orange', 'Hitung Kilat', 'Jawab soal matematika secepat mungkin. Pilih jawaban yang benar sebelum waktu habis!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      let score = 0, lives = 3, running = true, roundTimer = 4000, timeout = null;
+      const genProblem = ()=>{
+        const ops = ['+','-','×'];
+        const op = ops[Math.floor(Math.random()*ops.length)];
+        let a,b,answer;
+        if(op==='+'){ a=Math.floor(Math.random()*50)+1; b=Math.floor(Math.random()*50)+1; answer=a+b; }
+        else if(op==='-'){ a=Math.floor(Math.random()*50)+10; b=Math.floor(Math.random()*a); answer=a-b; }
+        else { a=Math.floor(Math.random()*12)+1; b=Math.floor(Math.random()*12)+1; answer=a*b; }
+        return {text: `${a} ${op} ${b}`, answer};
+      };
+      const render = ()=>{
+        if(!running) return;
+        const problem = genProblem();
+        const options = [problem.answer];
+        while(options.length<4){
+          const delta = Math.floor(Math.random()*10)-5;
+          const fake = problem.answer + (delta===0 ? 1 : delta);
+          if(!options.includes(fake) && fake>=0) options.push(fake);
+        }
+        for(let i=options.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [options[i],options[j]]=[options[j],options[i]]; }
+        playArea.innerHTML = `<div class="center-msg" style="justify-content:center;">
+          <div class="math-problem">${problem.text} = ?</div>
+          <div class="math-answers">${options.map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div>
+        </div>
+        <div class="stroop-lives mono">${'❤'.repeat(lives)}${'🖤'.repeat(3-lives)}</div>`;
+        const buttons = playArea.querySelectorAll('.math-answers button');
+        let answered = false;
+        buttons.forEach(btn=>{
+          btn.addEventListener('pointerdown', ()=>{
+            if(answered || !running) return;
+            answered = true;
+            clearTimeout(timeout);
+            if(+btn.dataset.v === problem.answer){
+              score++; hudValue1.textContent = score;
+              roundTimer = Math.max(1500, roundTimer-60);
+              render();
+            } else { loseLife(); }
+          });
+        });
+        timeout = setTimeout(()=>{ if(!answered) loseLife(); }, roundTimer);
+      };
+      const loseLife = ()=>{
+        lives--;
+        if(lives<=0) finish(); else render();
+      };
+      const finish = async ()=>{
+        running = false; clearTimeout(timeout);
+        await endScreen('--orange', score, 'mathrush');
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; clearTimeout(timeout); };
+      render();
+    }
+  };
+
+  /* ================= GAME 19: TEBAK LEBIH ================= */
+  const HiLo = {
+    init(){
+      setHud('Skor', '0', 'Rentetan', '0');
+      startMsg('--mint', 'Tebak Lebih', 'Tebak apakah kartu berikutnya lebih besar atau lebih kecil dari kartu sekarang. Rentetkan kemenangan!', 'Mulai', ()=> this.start());
+    },
+    start(){
+      let current = Math.floor(Math.random()*13)+1;
+      let streak = 0, running = true;
+      const render = ()=>{
+        playArea.innerHTML = `<div class="center-msg">
+          <div class="hilo-card">${current}</div>
+          <div class="hilo-answers">
+            <button data-g="lower" style="background:var(--danger)">▼ Lebih Kecil</button>
+            <button data-g="higher" style="background:var(--mint)">▲ Lebih Besar</button>
+          </div>
+        </div>`;
+        playArea.querySelectorAll('.hilo-answers button').forEach(btn=>{
+          btn.addEventListener('pointerdown', ()=>{
+            if(!running) return;
+            const guess = btn.dataset.g;
+            const next = Math.floor(Math.random()*13)+1;
+            if(next===current){ current = next; render(); return; }
+            const correct = (guess==='higher' && next>current) || (guess==='lower' && next<current);
+            current = next;
+            if(correct){
+              streak++; hudValue2.textContent = streak;
+              hudValue1.textContent = streak*10;
+              render();
+            } else {
+              finish(streak*10);
+            }
+          });
+        });
+      };
+      const finish = async (finalScore)=>{
+        running = false;
+        await endScreen('--mint', finalScore, 'hilo', `Rentetan tertinggi: ${streak}.`);
+        this.start();
+      };
+      activeStopFn = ()=>{ running = false; };
+      render();
+    }
+  };
+
+
+  /* ===== ADDITIONAL CONTROLLERS ===== */
+const CatchRush = {
     init(){
       setHud('Skor','0','Nyawa','❤❤❤');
       startMsg('--orange','Panen Waktunya!','Gerakkan keranjang pakai panah/A-D atau tombol sentuh. Tangkap buah, hindari bom!','Mulai', ()=>this.start());
@@ -831,8 +2461,7 @@
     }
   };
 
-  /* ================= 7. TIMING GAUGE ================= */
-  const Timing = {
+const Timing = {
     init(){
       setHud('Skor','0','Nyawa','❤❤❤');
       startMsg('--sky','Meteran Pas','Ketuk tombol saat jarum berada di zona terang. Jangan meleset 3 kali!','Mulai', ()=>this.start());
@@ -885,8 +2514,7 @@
     }
   };
 
-  /* ================= 8. MEMORY MATCH ================= */
-  const Match = {
+const Match = {
     emojis:['🍎','🍌','🍇','🍉','🍒','🍋','🥝','🍑'],
     init(){
       setHud('Pasangan','0','Waktu','60');
@@ -939,8 +2567,7 @@
     }
   };
 
-  /* ================= 9. QUICK SORT ================= */
-  const Sort = {
+const Sort = {
     colors:[{name:'Merah',hex:'#ff3d81'},{name:'Biru',hex:'#2fe6d9'},{name:'Kuning',hex:'#ffd23f'}],
     init(){
       setHud('Skor','0','Nyawa','❤❤❤');
@@ -1005,8 +2632,7 @@
     }
   };
 
-  /* ================= 10. BALANCE BEAM ================= */
-  const Balance = {
+const Balance = {
     init(){
       setHud('Skor','0','Waktu','0.0');
       startMsg('--yellow','Jaga Keseimbangan','Gunakan panah kiri/kanan atau tombol sentuh untuk memiringkan papan. Jangan sampai bola jatuh!','Mulai', ()=>this.start());
@@ -1063,8 +2689,7 @@
     }
   };
 
-  /* ================= 11. RHYTHM TAP ================= */
-  const Rhythm = {
+const Rhythm = {
     init(){
       setHud('Skor','0','Waktu','40');
       startMsg('--purple','Ketuk Irama','Ketuk lajur yang tepat saat not menyentuh garis putih. Empat lajur, empat tombol!','Mulai', ()=>this.start());
@@ -1138,8 +2763,7 @@
     }
   };
 
-  /* ================= 12. ODD ONE OUT ================= */
-  const OddOne = {
+const OddOne = {
     init(){
       setHud('Ronde','0','Nyawa','❤❤❤');
       startMsg('--lime','Cari Beda','Satu ikon berbeda dari yang lain. Temukan secepat mungkin sebelum waktu habis!','Mulai', ()=>this.start());
@@ -1190,8 +2814,7 @@
     }
   };
 
-  /* ================= 13. NUMBER RUSH ================= */
-  const NumRush = {
+const NumRush = {
     init(){
       setHud('Skor','0','Waktu','45');
       startMsg('--orange','Urutan Angka','Ketuk angka 1, 2, 3... berurutan secepat mungkin. Makin jauh, makin banyak angka!','Mulai', ()=>this.start());
@@ -1247,11 +2870,688 @@
     }
   };
 
+const Story = {
+    nodes: {
+      start: {text:'Kamu menemukan rumah tua yang katanya berhantu di ujung jalan. Angin malam berhembus pelan, dan rasa penasaranmu lebih besar dari rasa takutmu.', choices:[
+        {label:'Masuk lewat pintu depan', to:'door'},
+        {label:'Intip lewat jendela dulu', to:'window'},
+        {label:'Pulang saja, terlalu seram', to:'end_coward'}
+      ]},
+      door: {text:'Pintu berderit terbuka sendiri. Di dalam gelap gulita, hanya cahaya bulan menerangi lorong panjang. Kamu mendengar suara langkah dari lantai atas.', choices:[
+        {label:'Naik ke lantai atas', to:'upstairs'},
+        {label:'Periksa ruang tamu dulu', to:'livingroom'}
+      ]},
+      window: {text:'Dari celah jendela kamu melihat sebuah buku tua terbuka di atas meja, seolah menunggu untuk dibaca. Sayangnya jendela ini terkunci rapat.', choices:[
+        {label:'Dorong jendela lebih keras', to:'window_break'},
+        {label:'Cari jalan masuk lain', to:'door'}
+      ]},
+      window_break:{text:'Jendela pecah! Suara alarm tua berbunyi keras, membangunkan seluruh isi rumah — termasuk yang seharusnya tak pernah bangun.', choices:[
+        {label:'Lari secepatnya', to:'end_escape'},
+        {label:'Tetap masuk, penasaran dengan buku itu', to:'book'}
+      ]},
+      livingroom:{text:'Ruang tamu penuh sarang laba-laba. Di atas perapian tergantung foto keluarga tua — salah satu wajah di foto itu tampak memudar setiap kali kamu berkedip.', choices:[
+        {label:'Ambil foto itu', to:'photo'},
+        {label:'Abaikan, lanjut ke lantai atas', to:'upstairs'}
+      ]},
+      photo:{text:'Begitu kamu menyentuh foto itu, seluruh ruangan mendadak terasa dingin. Di cermin sudut ruangan, sesosok bayangan berdiri tepat di belakangmu.', choices:[
+        {label:'Berbalik menghadapinya', to:'end_brave'},
+        {label:'Lari keluar rumah', to:'end_escape'}
+      ]},
+      upstairs:{text:'Di lantai atas, sebuah pintu kamar setengah terbuka. Cahaya lilin berkedip-kedip dari dalamnya.', choices:[
+        {label:'Buka pintu kamar', to:'room'},
+        {label:'Turun kembali, ini terlalu menyeramkan', to:'end_coward'}
+      ]},
+      room:{text:'Di dalam kamar, kamu menemukan buku harian tua. Halaman terakhirnya bertuliskan namamu sendiri — seolah rumah ini sudah lama menunggumu datang.', choices:[
+        {label:'Baca lebih lanjut', to:'end_secret'},
+        {label:'Tutup buku dan pergi sebelum terlambat', to:'end_escape'}
+      ]},
+      book:{text:'Buku itu berisi mantra kuno. Saat kamu membacanya keras-keras, seluruh rumah bergetar dan cahaya menyala dari setiap sudut ruangan...', choices:[
+        {label:'Terus membaca sampai akhir', to:'end_secret'},
+        {label:'Tutup buku secepatnya', to:'end_escape'}
+      ]},
+      end_coward:{text:'Kamu memutuskan pulang saja. Malam itu kamu tidur nyenyak — dan mungkin itu adalah pilihan paling bijak. Rumah tua itu tetap menjadi misteri yang tak terpecahkan.', ending:'🚪 Akhir Aman', endId:'coward'},
+      end_escape:{text:'Kamu berhasil berlari keluar tepat waktu, jantung berdebar kencang. Kamu selamat malam itu — tapi pertanyaan tentang rumah itu akan terus menghantuimu.', ending:'🏃 Akhir Selamat', endId:'escape'},
+      end_brave:{text:'Kamu berbalik menantang bayangan itu — ternyata hanya refleksimu sendiri yang berubah karena cahaya lilin. Kamu tertawa lega dan menjelajahi sisa rumah itu tanpa rasa takut.', ending:'🦁 Akhir Pemberani', endId:'brave'},
+      end_secret:{text:'Halaman terakhir buku itu perlahan berubah menjadi cerita hidupmu sendiri, ditulis jauh sebelum kamu lahir. Kini kamu menjadi bagian dari rumah itu selamanya, menunggu petualang berikutnya yang cukup berani untuk masuk.', ending:'✨ Akhir Rahasia', endId:'secret'}
+    },
+    totalEndings: 4,
+    init(){
+      setHud('Akhir', '0/4', 'Mode', 'Cerita');
+      this.renderNode('start');
+    },
+    async renderNode(id){
+      const node = this.nodes[id];
+      if(node.ending){
+        const found = await getStoryFound();
+        if(!found.includes(node.endId)){
+          found.push(node.endId);
+          try{ await window.storage.set('story:endings', JSON.stringify(found), false); }catch(e){}
+        }
+        hudValue1.textContent = found.length+'/'+this.totalEndings;
+        beep(500,0.12);
+        playArea.innerHTML =
+          '<div class="center-msg" style="justify-content:center;">'+
+            '<span class="story-ending-badge">'+node.ending+'</span>'+
+            '<p class="story-text">'+node.text+'</p>'+
+            '<p style="color:var(--muted);font-size:0.8rem;">Akhir ditemukan: '+found.length+' dari '+this.totalEndings+'</p>'+
+            '<button class="big-btn" id="story-again" style="background:var(--purple)">Main Lagi</button>'+
+          '</div>';
+        document.getElementById('story-again').addEventListener('pointerdown', ()=> this.renderNode('start'));
+        return;
+      }
+      playArea.innerHTML =
+        '<div class="center-msg" style="justify-content:center; align-items:stretch;">'+
+          '<p class="story-text">'+node.text+'</p>'+
+          '<div class="story-choices">'+ node.choices.map((c,i)=>'<button data-i="'+i+'">'+c.label+'</button>').join('') +'</div>'+
+        '</div>';
+      playArea.querySelectorAll('.story-choices button').forEach((btn,i)=>{
+        btn.addEventListener('pointerdown', ()=>{
+          beep(460,0.06);
+          this.renderNode(node.choices[i].to);
+        });
+      });
+    }
+  };
+
+const Hangman = {
+    bank:[
+      {word:'GITAR', clue:'Alat musik berdawai yang dipetik'},
+      {word:'GUNUNG', clue:'Daratan tinggi, ada yang bisa meletus'},
+      {word:'PAYUNG', clue:'Pelindung tubuh saat hujan turun'},
+      {word:'KOMPUTER', clue:'Alat elektronik untuk bekerja dan bermain'},
+      {word:'SEPEDA', clue:'Kendaraan roda dua tanpa mesin'},
+      {word:'JENDELA', clue:'Tempat cahaya matahari masuk ke rumah'},
+      {word:'LEMARI', clue:'Tempat menyimpan baju'},
+      {word:'TELEPON', clue:'Alat untuk berbicara jarak jauh'},
+      {word:'KELINCI', clue:'Hewan bertelinga panjang, suka melompat'},
+      {word:'GAJAH', clue:'Hewan besar berbelalai panjang'},
+      {word:'PENSIL', clue:'Alat tulis yang bisa dihapus'},
+      {word:'SEKOLAH', clue:'Tempat belajar setiap hari'},
+      {word:'MATAHARI', clue:'Bintang pusat tata surya kita'},
+      {word:'BINTANG', clue:'Bersinar terang di langit malam'},
+      {word:'LAUTAN', clue:'Perairan luas dan asin'}
+    ],
+    init(){
+      setHud('Skor','0','Nyawa','❤❤❤');
+      startMsg('--lime','Tebak Kata','Tebak kata dari petunjuknya dengan menekan huruf satu per satu. Enam kali salah, ronde gagal!','Mulai', ()=>this.start());
+    },
+    start(){
+      let deck = [...this.bank].sort(()=>Math.random()-0.5);
+      let deckIndex = 0, score=0, lives=3, running=true;
+      hudValue1.textContent='0'; hudValue2.textContent='❤❤❤';
+      const FACES=['🙂','😐','😟','😦','😰','😭','💀'];
+      const nextWord = ()=>{
+        if(deckIndex>=deck.length){ deck = [...this.bank].sort(()=>Math.random()-0.5); deckIndex=0; }
+        const current = deck[deckIndex++];
+        let guessed = new Set(), wrong = 0;
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        const render = ()=>{
+          const wordDisplay = current.word.split('').map(ch=> '<span>'+(guessed.has(ch)?ch:'')+'</span>').join('');
+          playArea.innerHTML =
+            '<div class="center-msg" style="justify-content:center;">'+
+              '<div class="hangman-face">'+FACES[wrong]+'</div>'+
+              '<div class="hangman-clue">'+current.clue+'</div>'+
+              '<div class="hangman-word">'+wordDisplay+'</div>'+
+              '<div class="hangman-keys" id="keys">'+letters.map(l=>'<button data-l="'+l+'" '+(guessed.has(l)?'disabled':'')+'>'+l+'</button>').join('')+'</div>'+
+            '</div>';
+          playArea.querySelectorAll('.hangman-keys button').forEach(btn=>{
+            const l = btn.dataset.l;
+            btn.addEventListener('pointerdown', ()=>{
+              if(!running || guessed.has(l)) return;
+              guessed.add(l);
+              if(current.word.includes(l)){
+                beep(700,0.06);
+                const solved = current.word.split('').every(ch=>guessed.has(ch));
+                if(solved){ score++; hudValue1.textContent=score; render(); setTimeout(()=>{ if(running) nextWord(); }, 700); return; }
+                render();
+              } else {
+                wrong++; beep(180,0.12,'sawtooth');
+                if(wrong>=6){
+                  lives--; hudValue2.textContent='❤'.repeat(lives)+'🖤'.repeat(3-lives);
+                  render();
+                  if(lives<=0){ setTimeout(finish, 700); } else { setTimeout(()=>{ if(running) nextWord(); }, 900); }
+                  return;
+                }
+                render();
+              }
+            });
+          });
+        };
+        render();
+      };
+      const finish = async ()=>{
+        running=false;
+        await endScreen('--lime', score, 'hangman');
+        this.start();
+      };
+      activeStopFn = ()=>{ running=false; };
+      nextWord();
+    }
+  };
+
+const Riddle = {
+    bank:[
+      {q:'Punya kepala dan ekor, tapi tidak punya badan. Apakah aku?', a:'Uang koin', opts:['Uang koin','Ular','Kucing','Layang-layang']},
+      {q:'Semakin banyak diambil, aku semakin besar. Apakah aku?', a:'Lubang', opts:['Lubang','Gunung','Balon','Air']},
+      {q:'Aku terus naik tapi tak pernah turun. Apakah aku?', a:'Usia', opts:['Usia','Balon','Pesawat','Layang-layang']},
+      {q:'Aku punya gigi tapi tak bisa menggigit. Apakah aku?', a:'Sisir', opts:['Sisir','Gergaji','Buaya','Garpu']},
+      {q:'Aku bisa mengelilingi dunia tapi tetap tinggal di satu pojok. Apakah aku?', a:'Perangko', opts:['Perangko','Peta','Kompas','Bumi']},
+      {q:'Semakin sering dikeringkan, aku malah semakin basah. Apakah aku?', a:'Handuk', opts:['Handuk','Payung','Sabun','Spons']},
+      {q:'Aku selalu datang tapi tak pernah benar-benar tiba. Apakah aku?', a:'Hari esok', opts:['Hari esok','Hujan','Malam','Musim']},
+      {q:'Aku punya kunci dan ruang tapi tak ada pintu untuk dimasuki. Apakah aku?', a:'Papan ketik', opts:['Papan ketik','Rumah','Peti harta','Mobil']},
+      {q:'Apa yang bisa kamu pegang di tangan kiri tapi tidak bisa di tangan kanan?', a:'Tangan kananmu sendiri', opts:['Tangan kananmu sendiri','Pensil','Bola','Buku']},
+      {q:'Aku punya banyak jarum tapi tak bisa menjahit. Apakah aku?', a:'Jam dinding', opts:['Jam dinding','Pohon cemara','Landak','Kaktus']},
+      {q:'Apa yang tak bisa bicara tapi bisa menjawab saat dipanggil?', a:'Gema', opts:['Gema','Telepon','Radio','Bayangan']},
+      {q:'Aku penuh lubang tapi tetap bisa menampung air. Apakah aku?', a:'Spons', opts:['Spons','Saringan','Ember','Gelas']},
+      {q:'Apa yang punya banyak kunci tapi tak bisa membuka satu pintu pun?', a:'Piano', opts:['Piano','Gembok','Kunci Inggris','Peta']},
+      {q:'Dua ayah dan dua anak pergi memancing, tapi hanya membawa pulang 3 ekor ikan untuk 3 orang. Bagaimana bisa?', a:'Mereka adalah Kakek, Ayah, dan Anak', opts:['Mereka adalah Kakek, Ayah, dan Anak','Ada yang mencuri ikan','Salah hitung ikan','Ikan dibagi dua']},
+      {q:'Rumah apa yang selalu dibawa kemana-mana oleh penghuninya?', a:'Rumah siput', opts:['Rumah siput','Rumah kayu','Tenda','Karavan']}
+    ],
+    init(){
+      setHud('Skor','0','Nyawa','❤❤❤');
+      startMsg('--pink','Teka-Teki Logika','Jawab teka-teki klasik secepat mungkin. Salah tiga kali, permainan usai!','Mulai', ()=>this.start());
+    },
+    start(){
+      let deck=[...this.bank].sort(()=>Math.random()-0.5), idx=0, score=0, lives=3, running=true;
+      hudValue1.textContent='0'; hudValue2.textContent='❤❤❤';
+      const next=()=>{
+        if(idx>=deck.length){ deck=[...this.bank].sort(()=>Math.random()-0.5); idx=0; }
+        const r = deck[idx++];
+        const opts = [...r.opts].sort(()=>Math.random()-0.5);
+        playArea.innerHTML =
+          '<div class="center-msg" style="justify-content:center;">'+
+            '<p class="riddle-q">'+r.q+'</p>'+
+            '<div class="riddle-opts">'+opts.map(o=>'<button data-a="'+o+'">'+o+'</button>').join('')+'</div>'+
+          '</div>'+
+          '<div class="riddle-lives mono">'+'❤'.repeat(lives)+'🖤'.repeat(3-lives)+'</div>';
+        let answered=false;
+        playArea.querySelectorAll('.riddle-opts button').forEach(btn=>{
+          btn.addEventListener('pointerdown', ()=>{
+            if(answered || !running) return;
+            answered=true;
+            if(btn.dataset.a===r.a){
+              btn.classList.add('correct'); score++; hudValue1.textContent=score; beep(760,0.08);
+              setTimeout(()=>{ if(running) next(); }, 550);
+            } else {
+              btn.classList.add('wrong'); beep(180,0.15,'sawtooth');
+              playArea.querySelectorAll('.riddle-opts button').forEach(b=>{ if(b.dataset.a===r.a) b.classList.add('correct'); });
+              lives--;
+              if(lives<=0){ setTimeout(finish, 700); } else { setTimeout(()=>{ if(running) next(); }, 900); }
+            }
+          });
+        });
+      };
+      const finish=async()=>{
+        running=false;
+        await endScreen('--pink', score, 'riddle');
+        this.start();
+      };
+      activeStopFn=()=>{ running=false; };
+      next();
+    }
+  };
+
+const Slide = {
+    neighbors(i){
+      const row = Math.floor(i/3), col = i%3, res=[];
+      if(row>0) res.push(i-3);
+      if(row<2) res.push(i+3);
+      if(col>0) res.push(i-1);
+      if(col<2) res.push(i+1);
+      return res;
+    },
+    init(){
+      setHud('Gerakan','0','Waktu','0');
+      startMsg('--cyan','Puzzle Geser','Geser kotak-kotak angka kembali ke urutan 1 sampai 8. Kotak kosong ada di kanan bawah saat selesai.','Mulai', ()=>this.start());
+    },
+    start(){
+      playArea.innerHTML = '<div class="slide-grid" id="grid"></div>';
+      const gridEl = document.getElementById('grid');
+      let tiles = [1,2,3,4,5,6,7,8,0];
+      for(let i=0;i<120;i++){
+        const blank = tiles.indexOf(0);
+        const ns = this.neighbors(blank);
+        const sw = ns[Math.floor(Math.random()*ns.length)];
+        const tmp = tiles[blank]; tiles[blank] = tiles[sw]; tiles[sw] = tmp;
+      }
+      let moves=0, elapsed=0, running=true, tick=null;
+      hudValue1.textContent='0'; hudValue2.textContent='0';
+      const render = ()=>{
+        gridEl.innerHTML = tiles.map((v,i)=> v===0
+          ? '<div class="slide-tile blank" data-i="'+i+'"></div>'
+          : '<div class="slide-tile" data-i="'+i+'">'+v+'</div>'
+        ).join('');
+        gridEl.querySelectorAll('.slide-tile').forEach(el=>{
+          el.addEventListener('pointerdown', ()=>{
+            if(!running) return;
+            const i = +el.dataset.i;
+            const blank = tiles.indexOf(0);
+            if(this.neighbors(blank).includes(i)){
+              const tmp = tiles[blank]; tiles[blank] = tiles[i]; tiles[i] = tmp;
+              moves++; hudValue1.textContent = moves;
+              beep(600,0.05);
+              render();
+              if(tiles.every((v,idx)=> v === (idx<8?idx+1:0))){ finish(); }
+            }
+          });
+        });
+      };
+      tick = setInterval(()=>{
+        if(!running) return;
+        elapsed++; hudValue2.textContent = elapsed;
+      },1000);
+      const finish = async ()=>{
+        running=false; clearInterval(tick);
+        const score = Math.max(50, 1000 - moves*8 - elapsed*4);
+        await endScreen('--cyan', score, 'slide', moves+' gerakan, '+elapsed+' detik. ');
+        this.start();
+      };
+      activeStopFn = ()=>{ running=false; clearInterval(tick); };
+      render();
+    }
+  };
+
+const EmojiGuess = {
+    bank:[
+      {emoji:'☀️🌻', a:'Bunga matahari', opts:['Bunga matahari','Mawar','Melati','Anggrek']},
+      {emoji:'🦋🐛', a:'Metamorfosis', opts:['Metamorfosis','Migrasi','Evolusi','Regenerasi']},
+      {emoji:'🌈☔', a:'Pelangi', opts:['Pelangi','Badai','Petir','Awan']},
+      {emoji:'🐢🐇', a:'Kura-kura dan kelinci', opts:['Kura-kura dan kelinci','Serigala dan domba','Semut dan belalang','Rubah dan anggur']},
+      {emoji:'🕷️🕸️', a:'Laba-laba', opts:['Laba-laba','Kupu-kupu','Capung','Lebah']},
+      {emoji:'🌋🔥', a:'Gunung berapi', opts:['Gunung berapi','Gempa bumi','Tsunami','Badai']},
+      {emoji:'🐌🏠', a:'Rumah siput', opts:['Rumah siput','Sarang burung','Gua kelelawar','Sarang tawon']},
+      {emoji:'🐔🥚', a:'Ayam dan telur', opts:['Ayam dan telur','Ikan dan air','Burung dan sangkar','Kupu-kupu dan kepompong']},
+      {emoji:'🌕🐺', a:'Bulan purnama', opts:['Bulan purnama','Gerhana matahari','Hujan meteor','Aurora']},
+      {emoji:'🎣🐟', a:'Memancing ikan', opts:['Memancing ikan','Berenang','Menyelam','Berlayar']},
+      {emoji:'🍯🐻', a:'Beruang madu', opts:['Beruang madu','Panda','Rakun','Musang']},
+      {emoji:'❄️⛄', a:'Manusia salju', opts:['Manusia salju','Gunung es','Kutub utara','Es krim']},
+      {emoji:'🌾🐜', a:'Semut dan padi', opts:['Semut dan padi','Lebah dan bunga','Burung dan ulat','Tikus dan keju']},
+      {emoji:'🔥🚒', a:'Pemadam kebakaran', opts:['Pemadam kebakaran','Petugas polisi','Tukang bangunan','Dokter']}
+    ],
+    init(){
+      setHud('Skor','0','Nyawa','❤❤❤');
+      startMsg('--yellow','Tebak Emoji','Tebak kata atau frasa dari kombinasi emoji yang muncul. Salah tiga kali, permainan usai!','Mulai', ()=>this.start());
+    },
+    start(){
+      let deck=[...this.bank].sort(()=>Math.random()-0.5), idx=0, score=0, lives=3, running=true;
+      hudValue1.textContent='0'; hudValue2.textContent='❤❤❤';
+      const next=()=>{
+        if(idx>=deck.length){ deck=[...this.bank].sort(()=>Math.random()-0.5); idx=0; }
+        const item = deck[idx++];
+        const opts = [...item.opts].sort(()=>Math.random()-0.5);
+        playArea.innerHTML =
+          '<div class="center-msg" style="justify-content:center;">'+
+            '<div class="emoji-display">'+item.emoji+'</div>'+
+            '<div class="emoji-opts">'+opts.map(o=>'<button data-a="'+o+'">'+o+'</button>').join('')+'</div>'+
+          '</div>'+
+          '<div class="emoji-lives mono">'+'❤'.repeat(lives)+'🖤'.repeat(3-lives)+'</div>';
+        let answered=false;
+        playArea.querySelectorAll('.emoji-opts button').forEach(btn=>{
+          btn.addEventListener('pointerdown', ()=>{
+            if(answered||!running) return;
+            answered=true;
+            if(btn.dataset.a===item.a){
+              btn.classList.add('correct'); score++; hudValue1.textContent=score; beep(760,0.08);
+              setTimeout(()=>{ if(running) next(); }, 550);
+            } else {
+              btn.classList.add('wrong'); beep(180,0.15,'sawtooth');
+              playArea.querySelectorAll('.emoji-opts button').forEach(b=>{ if(b.dataset.a===item.a) b.classList.add('correct'); });
+              lives--;
+              if(lives<=0){ setTimeout(finish,700); } else { setTimeout(()=>{ if(running) next(); }, 900); }
+            }
+          });
+        });
+      };
+      const finish=async()=>{
+        running=false;
+        await endScreen('--yellow', score, 'emoji');
+        this.start();
+      };
+      activeStopFn=()=>{ running=false; };
+      next();
+    }
+  };
+
+const Anagram = {
+    bank:[
+      {word:'KUCING', hint:'Hewan peliharaan yang suka mengeong'},
+      {word:'SEKOLAH', hint:'Tempat belajar setiap hari'},
+      {word:'MATAHARI', hint:'Bintang pusat tata surya kita'},
+      {word:'GITAR', hint:'Alat musik berdawai yang dipetik'},
+      {word:'PAYUNG', hint:'Pelindung tubuh saat hujan turun'},
+      {word:'KOMPUTER', hint:'Alat elektronik untuk bekerja & bermain'},
+      {word:'BUNGA', hint:'Bagian tumbuhan yang indah dan wangi'},
+      {word:'LAUTAN', hint:'Perairan luas dan asin'},
+      {word:'PELANGI', hint:'Muncul setelah hujan, berwarna-warni'},
+      {word:'SEPEDA', hint:'Kendaraan roda dua tanpa mesin'},
+      {word:'BINTANG', hint:'Bersinar terang di langit malam'},
+      {word:'GAJAH', hint:'Hewan besar berbelalai panjang'},
+      {word:'JENDELA', hint:'Tempat cahaya matahari masuk ke rumah'},
+      {word:'PENSIL', hint:'Alat tulis yang bisa dihapus'}
+    ],
+    init(){
+      setHud('Skor','0','Waktu','90');
+      startMsg('--sky','Susun Huruf','Ketuk huruf acak untuk menyusunnya menjadi kata yang tepat sesuai petunjuk.','Mulai', ()=>this.start());
+    },
+    start(){
+      let deck=[...this.bank].sort(()=>Math.random()-0.5), idx=0, score=0, timeLeft=90, running=true;
+      hudValue1.textContent='0'; hudValue2.textContent='90';
+      const tick=setInterval(()=>{
+        if(!running) return;
+        timeLeft--; hudValue2.textContent=timeLeft;
+        if(timeLeft<=0) finish();
+      },1000);
+      const next=()=>{
+        if(idx>=deck.length){ deck=[...this.bank].sort(()=>Math.random()-0.5); idx=0; }
+        const item = deck[idx++];
+        const scrambled = item.word.split('').map((ch,i)=>({ch, id:i, used:false})).sort(()=>Math.random()-0.5);
+        let answer = [];
+        const render=()=>{
+          playArea.innerHTML =
+            '<div class="center-msg" style="justify-content:center;">'+
+              '<div class="anagram-hint">'+item.hint+'</div>'+
+              '<div class="anagram-answer" id="answer">'+ item.word.split('').map((_,i)=> '<div class="slot">'+(answer[i]?answer[i].ch:'')+'</div>').join('') +'</div>'+
+              '<div class="anagram-tiles" id="tiles">'+ scrambled.map(l=>'<button data-id="'+l.id+'" '+(l.used?'disabled':'')+'>'+l.ch+'</button>').join('') +'</div>'+
+              '<button class="anagram-clear" id="clear-btn">Hapus Semua</button>'+
+            '</div>';
+          playArea.querySelectorAll('.anagram-tiles button').forEach(btn=>{
+            btn.addEventListener('pointerdown', ()=>{
+              if(!running) return;
+              const id = +btn.dataset.id;
+              const letterObj = scrambled.find(l=>l.id===id);
+              if(letterObj.used) return;
+              letterObj.used = true;
+              answer.push(letterObj);
+              beep(600,0.05);
+              if(answer.length === item.word.length){
+                const guess = answer.map(a=>a.ch).join('');
+                if(guess === item.word){
+                  score++; hudValue1.textContent=score; beep(800,0.1);
+                  setTimeout(()=>{ if(running) next(); }, 500);
+                  return;
+                } else {
+                  beep(160,0.15,'sawtooth');
+                  setTimeout(()=>{
+                    scrambled.forEach(l=>l.used=false);
+                    answer = [];
+                    render();
+                  }, 700);
+                  return;
+                }
+              }
+              render();
+            });
+          });
+          document.getElementById('clear-btn').addEventListener('pointerdown', ()=>{
+            if(!running) return;
+            scrambled.forEach(l=>l.used=false);
+            answer = [];
+            render();
+          });
+        };
+        render();
+      };
+      const finish=async()=>{
+        running=false; clearInterval(tick);
+        await endScreen('--sky', score, 'anagram');
+        this.start();
+      };
+      activeStopFn=()=>{ running=false; clearInterval(tick); };
+      next();
+    }
+  };
+
+  function beginExtra(title, sub, button, cb){
+    startMsg(currentGame.color, title, sub, button, cb);
+  }
+  function simpleFinish(gameId, score, note=''){
+    endScreen(currentGame.color, Math.max(0, Math.floor(score)), gameId, note);
+  }
+
+  const EXTRA_CONTROLLERS = {
+    mole:{init(){beginExtra('🐹 Gebuk Tikus','Pukul tikus sebelum 30 detik habis.','Mulai',()=>{let score=0,t=30,active=-1,stop=false;setHud('Skor',0,'Waktu',30);playArea.innerHTML='<div class="simple-grid" id="mg"></div>';const g=document.getElementById('mg');for(let i=0;i<9;i++){let c=document.createElement('div');c.className='simple-cell';c.textContent='🕳️';c.onclick=()=>{if(i===active){score+=10;active=-1;c.textContent='🕳️';hudValue1.textContent=score}};g.appendChild(c)}let timer=setInterval(()=>{t--;hudValue2.textContent=t;if(t<=0){stop=true;clearInterval(timer);clearInterval(sp);simpleFinish('mole',score)}},1000);let sp=setInterval(()=>{if(active>=0)g.children[active].textContent='🕳️';active=Math.floor(Math.random()*9);g.children[active].textContent='🐹'},550);activeStopFn=()=>{stop=true;clearInterval(timer);clearInterval(sp)};});}},
+    lights:{init(){beginExtra('💡 Nyalakan Lampu','Klik kotak untuk membalik dirinya dan tetangga.','Mulai',()=>{let moves=0,a=Array.from({length:16},()=>Math.random()>.45);setHud('Langkah',0,'Target','NYALA');playArea.innerHTML='<div class="simple-grid" id="lg" style="grid-template-columns:repeat(4,1fr)"></div>';const g=document.getElementById('lg');for(let i=0;i<16;i++){let c=document.createElement('div');c.className='simple-cell';c.onclick=()=>{let r=Math.floor(i/4),col=i%4;[i,i-1,i+1,i-4,i+4].forEach(j=>{if(j>=0&&j<16&& (j===i||j===i-4||j===i+4||(Math.floor(j/4)===r&&Math.abs(j%4-col)===1)))a[j]=!a[j]});moves++;hudValue1.textContent=moves;render();if(a.every(Boolean))simpleFinish('lights',Math.max(10,500-moves*10))};g.appendChild(c)}function render(){g.querySelectorAll('.simple-cell').forEach((c,i)=>{c.textContent=a[i]?'💡':'⚫';c.classList.toggle('active',a[i])})}render()})}},
+    colorhunt:{init(){beginExtra('🎨 Buru Warna','Pilih warna yang namanya diminta.','Mulai',()=>{let score=0,t=25;const colors=['MERAH','BIRU','KUNING','HIJAU','UNGU','ORANYE'];setHud('Skor',0,'Waktu',25);playArea.innerHTML='<div class="center-msg"><h3 id="ct"></h3><div class="card-choice" id="cb"></div></div>';const title=document.getElementById('ct'),box=document.getElementById('cb');function round(){let target=colors[Math.floor(Math.random()*colors.length)];title.textContent='PILIH: '+target;box.innerHTML='';colors.slice().sort(()=>Math.random()-.5).forEach(c=>{let b=document.createElement('button');b.className='choice';b.textContent=c;b.onclick=()=>{score+=c===target?10:-5;hudValue1.textContent=Math.max(0,score);round()};box.appendChild(b)})}round();let timer=setInterval(()=>{t--;hudValue2.textContent=t;if(t<=0){clearInterval(timer);simpleFinish('colorhunt',Math.max(0,score))}},1000);activeStopFn=()=>clearInterval(timer)})}},
+    typing:{init(){beginExtra('⌨️ Ketik Cepat','Ketik kata yang muncul lalu Enter.','Mulai',()=>{let score=0,t=30,words=['JARINGAN','SERVER','LINUX','VLAN','ROUTER','SWITCH','KOMPUTER','PROGRAM','INTERNET','DEBIAN'];setHud('Skor',0,'Waktu',30);playArea.innerHTML='<div class="center-msg"><div class="typing-word" id="tw"></div><input class="simple-input" id="ti" autofocus></div>';let w=document.getElementById('tw'),inp=document.getElementById('ti');function next(){w.textContent=words[Math.floor(Math.random()*words.length)];inp.value='';inp.focus()}next();inp.onkeydown=e=>{if(e.key==='Enter'){if(inp.value.toUpperCase()===w.textContent){score+=10;hudValue1.textContent=score}next()}};let timer=setInterval(()=>{t--;hudValue2.textContent=t;if(t<=0){clearInterval(timer);simpleFinish('typing',score)}},1000);activeStopFn=()=>clearInterval(timer)})}},
+    coinflip:{init(){beginExtra('🪙 Koin Beruntung','Tebak ANGKA atau GAMBAR.','Mulai',()=>{let score=0,streak=0;setHud('Skor',0,'Streak',0);playArea.innerHTML='<div class="center-msg"><div id="coin" style="font-size:7rem">🪙</div><div class="card-choice"><button class="choice" id="ca">ANGKA</button><button class="choice" id="cg">GAMBAR</button></div></div>';function flip(g){let a=Math.random()<.5?'ANGKA':'GAMBAR';document.getElementById('coin').textContent=a==='ANGKA'?'🪙':'🔘';if(g===a){streak++;score+=10*streak}else streak=0;hudValue1.textContent=score;hudValue2.textContent=streak}ca.onclick=()=>flip('ANGKA');cg.onclick=()=>flip('GAMBAR')})}},
+    reaction2:{init(){beginExtra('🎯 Stop di Tengah','Hentikan indikator sedekat mungkin dengan zona hijau.','Mulai',()=>{let score=0,r=1,pos=0,dir=1,run=true;setHud('Skor',0,'Ronde',1);playArea.innerHTML='<div class="center-msg"><div style="position:relative;width:85%;height:30px;background:#251e54;border-radius:20px"><div style="position:absolute;left:45%;width:10%;height:100%;background:#9eff5b;border-radius:20px"></div><div id="bar" style="position:absolute;width:10px;height:100%;background:#ff3d81"></div></div><button class="big-btn" id="st">STOP!</button></div>';let bar=document.getElementById('bar');function anim(){if(!run)return;pos+=dir*1.6;if(pos>=98||pos<=0)dir*=-1;bar.style.left=pos+'%';requestAnimationFrame(anim)}anim();st.onclick=()=>{score+=Math.max(0,100-Math.floor(Math.abs(pos-45)*3));r++;hudValue1.textContent=score;hudValue2.textContent=r;if(r>10){run=false;simpleFinish('reaction2',score)}};activeStopFn=()=>run=false})}},
+    memory3:{init(){beginExtra('🧠 Memori 3x3','Hafalkan kotak menyala, lalu ulangi urutannya.','Mulai',()=>{let seq=[],input=[],level=1,score=0,lock=true;setHud('Level',1,'Skor',0);playArea.innerHTML='<div class="simple-grid" id="mem" style="grid-template-columns:repeat(3,1fr)"></div>';const g=document.getElementById('mem');for(let i=0;i<9;i++){let c=document.createElement('div');c.className='simple-cell';c.onclick=()=>{if(lock)return;input.push(i);c.classList.add('active');setTimeout(()=>c.classList.remove('active'),120);if(input[input.length-1]!==seq[input.length-1])return simpleFinish('memory3',score,'Level '+level);if(input.length===seq.length){score+=level*10;level++;hudValue1.textContent=level;hudValue2.textContent=score;show()}};g.appendChild(c)}async function show(){lock=true;input=[];seq.push(Math.floor(Math.random()*9));for(const i of seq){g.children[i].classList.add('active');await new Promise(q=>setTimeout(q,350));g.children[i].classList.remove('active');await new Promise(q=>setTimeout(q,100))}lock=false}show()})}},
+    rocket:{init(){beginExtra('🚀 Roket ke Bintang','Gunakan WASD atau tombol panah untuk mengambil bintang dan menghindari meteor.','Mulai',()=>{const c=document.createElement('canvas');c.className='game-canvas';playArea.innerHTML='';playArea.appendChild(c);c.width=playArea.clientWidth;c.height=playArea.clientHeight;const x=c.getContext('2d');let px=40,py=c.height/2,score=0,run=true,keys={};let stars=Array.from({length:9},(_,i)=>({x:120+i*110,y:50+Math.random()*(c.height-100)})),met=Array.from({length:7},(_,i)=>({x:200+i*130,y:Math.random()*(c.height-50),v:1+Math.random()*2}));const d=e=>keys[e.key]=1,u=e=>keys[e.key]=0;window.addEventListener('keydown',d);window.addEventListener('keyup',u);function loop(){if(!run)return;x.clearRect(0,0,c.width,c.height);if(keys.ArrowUp||keys.w)py-=4;if(keys.ArrowDown||keys.s)py+=4;if(keys.ArrowLeft||keys.a)px-=4;if(keys.ArrowRight||keys.d)px+=4;px=Math.max(5,Math.min(c.width-40,px));py=Math.max(5,Math.min(c.height-40,py));x.font='30px sans-serif';x.fillText('🚀',px,py+25);stars.forEach(s=>{x.fillText('⭐',s.x,s.y);if(Math.hypot(px-s.x,py-s.y)<28){s.x=-999;score++;hudValue1.textContent=score}});met.forEach(m=>{m.x-=m.v;if(m.x<-40)m.x=c.width+80;x.fillText('☄️',m.x,m.y);if(Math.hypot(px-m.x,py-m.y)<28){run=false;simpleFinish('rocket',score)}});requestAnimationFrame(loop)}loop();activeStopFn=()=>{run=false;window.removeEventListener('keydown',d);window.removeEventListener('keyup',u)}})}},
+    colororder:{init(){beginExtra('🌈 Urutkan Warna','Klik empat warna sesuai urutan target.','Mulai',()=>{const colors=['MERAH','BIRU','KUNING','HIJAU'];let target=colors.slice().sort(()=>Math.random()-.5),i=0,score=0;setHud('Skor',0,'Posisi','1/4');playArea.innerHTML='<div class="center-msg"><h3>Urutan: '+target.join(' → ')+'</h3><div class="card-choice" id="co"></div></div>';let box=document.getElementById('co');colors.forEach(c=>{let b=document.createElement('button');b.className='choice';b.textContent=c;b.onclick=()=>{if(c===target[i]){score+=25;i++;hudValue1.textContent=score;hudValue2.textContent=(i+1)+'/4';b.disabled=true;if(i===4)simpleFinish('colororder',score)}else score=Math.max(0,score-10)};box.appendChild(b)})})}},
+    dice:{init(){
+      beginExtra('🎲 Dadu Tepat','Pilih angka 1-6 dan tebak hasil dadu berikutnya.','Mulai',()=>{
+        let score=0,streak=0;
+        setHud('Skor',0,'Streak',0);
+        playArea.innerHTML='<div class="center-msg"><div id="dice-display" style="font-size:6rem">🎲</div><div class="card-choice" id="dice-keys"></div></div>';
+        const display=document.getElementById('dice-display');
+        const keysBox=document.getElementById('dice-keys');
+        for(let i=1;i<=6;i++){
+          const b=document.createElement('button');
+          b.className='choice'; b.textContent=i;
+          b.onclick=()=>{
+            const n=1+Math.floor(Math.random()*6);
+            display.textContent='🎲 '+n;
+            if(i===n){streak++;score+=20*streak}else streak=0;
+            hudValue1.textContent=score; hudValue2.textContent=streak;
+          };
+          keysBox.appendChild(b);
+        }
+      });
+    }},
+
+    balloon:{init(){
+      beginExtra('🎈 Balon Meletus','Pecahkan balon secepat mungkin, hindari bomnya!','Mulai',()=>{
+        let score=0,t=25,stop=false;
+        setHud('Skor',0,'Waktu',25);
+        playArea.innerHTML='<div id="ba" style="position:absolute;inset:0;overflow:hidden"></div>';
+        const area=document.getElementById('ba');
+        function spawn(){
+          if(stop)return;
+          const isBomb=Math.random()<0.22;
+          const b=document.createElement('div');
+          b.textContent=isBomb?'💣':'🎈';
+          b.style.cssText='position:absolute;font-size:2.4rem;cursor:pointer;left:'+(5+Math.random()*82)+'%;top:104%;transition:top 3.4s linear;';
+          area.appendChild(b);
+          requestAnimationFrame(()=>{b.style.top='-14%'});
+          b.onclick=()=>{
+            if(stop)return;
+            if(isBomb){score=Math.max(0,score-15)}else{score+=10}
+            hudValue1.textContent=score; b.remove();
+          };
+          setTimeout(()=>{ if(b.parentNode) b.remove(); },3500);
+        }
+        const spawner=setInterval(spawn,600);
+        const timer=setInterval(()=>{t--;hudValue2.textContent=t;if(t<=0){stop=true;clearInterval(timer);clearInterval(spawner);simpleFinish('balloon',score)}},1000);
+        activeStopFn=()=>{stop=true;clearInterval(timer);clearInterval(spawner)};
+      });
+    }},
+
+    pianotile:{init(){
+      beginExtra('🎹 Ubin Piano','Ketuk ubin di jalurnya sebelum melewati garis. 3 kali salah, selesai!','Mulai',()=>{
+        let score=0,lives=3,run=true,tiles=[],speed=1.1;
+        setHud('Skor',0,'Nyawa',3);
+        playArea.innerHTML='<div id="pt" style="position:absolute;inset:0;display:flex;">'
+          +'<div class="pt-lane" data-l="0" style="flex:1;position:relative;border-right:1px solid rgba(255,255,255,.08)"></div>'
+          +'<div class="pt-lane" data-l="1" style="flex:1;position:relative;border-right:1px solid rgba(255,255,255,.08)"></div>'
+          +'<div class="pt-lane" data-l="2" style="flex:1;position:relative;border-right:1px solid rgba(255,255,255,.08)"></div>'
+          +'<div class="pt-lane" data-l="3" style="flex:1;position:relative"></div>'
+          +'<div style="position:absolute;left:0;right:0;bottom:14%;height:4px;background:var(--accent)"></div></div>';
+        const wrap=document.getElementById('pt');
+        const lanes=[...wrap.querySelectorAll('.pt-lane')];
+        lanes.forEach(l=>l.onclick=()=>{
+          const ln=+l.dataset.l;
+          let best=null,bestTop=-1;
+          tiles.forEach(tl=>{ if(tl.lane===ln && !tl.hit){ const top=parseFloat(tl.el.style.top); if(top>bestTop){bestTop=top;best=tl;} } });
+          if(best && bestTop>28){ best.hit=true; best.el.remove(); tiles=tiles.filter(tl=>tl!==best); score+=10; hudValue1.textContent=score; }
+        });
+        function spawnTile(){
+          if(!run)return;
+          const lane=Math.floor(Math.random()*4);
+          const el=document.createElement('div');
+          el.style.cssText='position:absolute;left:8%;right:8%;top:-14%;height:13%;background:var(--accent);border-radius:6px;';
+          lanes[lane].appendChild(el);
+          tiles.push({el,lane,hit:false});
+        }
+        const spawnTimer=setInterval(spawnTile,850);
+        function loop(){
+          if(!run)return;
+          tiles.forEach(tl=>{
+            if(tl.hit)return;
+            let top=parseFloat(tl.el.style.top);
+            top+=speed;
+            tl.el.style.top=top+'%';
+            if(top>100){
+              tl.hit=true; tl.el.remove(); tiles=tiles.filter(x=>x!==tl);
+              lives--; hudValue2.textContent=lives;
+              if(lives<=0){ run=false; clearInterval(spawnTimer); simpleFinish('pianotile',score); }
+            }
+          });
+          tiles=tiles.filter(tl=>!tl.hit);
+          speed=1.1+score/400;
+          if(run) requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+        activeStopFn=()=>{run=false;clearInterval(spawnTimer)};
+      });
+    }},
+
+    guessnum:{init(){
+      beginExtra('🔮 Tebak Angka','Tebak angka 1-50 dari petunjuk lebih besar/kecil. Makin sedikit tebakan, makin tinggi skor!','Mulai',()=>{
+        let target=1+Math.floor(Math.random()*50),tries=0,score=0,round=1,t=45,stop=false;
+        setHud('Skor',0,'Waktu',45);
+        playArea.innerHTML='<div class="center-msg"><h3 id="gh">Tebak angka 1-50</h3><input class="simple-input" id="gi" type="number" min="1" max="50"><button class="big-btn" id="gb" style="margin-top:14px">TEBAK</button></div>';
+        const hint=document.getElementById('gh'), inp=document.getElementById('gi'), btn=document.getElementById('gb');
+        function guess(){
+          if(stop)return;
+          const v=parseInt(inp.value,10);
+          if(isNaN(v))return;
+          tries++;
+          if(v===target){
+            score+=Math.max(10,50-tries*8);
+            round++; target=1+Math.floor(Math.random()*50); tries=0;
+            hint.textContent='🎉 Benar! Ronde '+round;
+            hudValue1.textContent=score;
+          } else {
+            hint.textContent=v<target?'⬆️ Lebih besar!':'⬇️ Lebih kecil!';
+          }
+          inp.value=''; inp.focus();
+        }
+        btn.onclick=guess;
+        inp.onkeydown=e=>{if(e.key==='Enter')guess()};
+        const timer=setInterval(()=>{t--;hudValue2.textContent=t;if(t<=0){stop=true;clearInterval(timer);simpleFinish('guessnum',score)}},1000);
+        activeStopFn=()=>{stop=true;clearInterval(timer)};
+      });
+    }},
+
+    secretcode:{init(){
+      beginExtra('🔐 Kode Rahasia','Tebak kode 3 digit (0-9, tanpa angka kembar). Tepat = posisi benar, Ada = angka benar posisi salah.','Mulai',()=>{
+        function newCode(){ return [0,1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5).slice(0,3); }
+        let code=newCode(),cur=[],score=0,round=1,t=60,stop=false;
+        setHud('Skor',0,'Waktu',60);
+        playArea.innerHTML='<div class="center-msg"><h3 id="sh">Kode: ___</h3><div id="sf" style="min-height:24px;color:var(--muted);margin-bottom:10px"></div><div class="card-choice" id="sp" style="grid-template-columns:repeat(5,1fr)"></div></div>';
+        const head=document.getElementById('sh'), fb=document.getElementById('sf'), pad=document.getElementById('sp');
+        for(let d=0; d<10; d++){
+          const b=document.createElement('button'); b.className='choice'; b.textContent=d;
+          b.onclick=()=>{
+            if(stop||cur.length>=3||cur.includes(d))return;
+            cur.push(d);
+            head.textContent='Kode: '+cur.join(' ')+' '+'_ '.repeat(3-cur.length);
+            if(cur.length===3){
+              let exact=0, partial=0;
+              cur.forEach((v,i)=>{ if(code[i]===v)exact++; else if(code.includes(v))partial++; });
+              if(exact===3){
+                score+=Math.max(20,100-round*5); round++; code=newCode();
+                fb.textContent='🎉 Kode terbuka! Ronde '+round;
+                hudValue1.textContent=score;
+              } else {
+                fb.textContent='🎯 Tepat: '+exact+' | 🔸 Ada: '+partial;
+              }
+              cur=[]; head.textContent='Kode: ___';
+            }
+          };
+          pad.appendChild(b);
+        }
+        const timer=setInterval(()=>{t--;hudValue2.textContent=t;if(t<=0){stop=true;clearInterval(timer);simpleFinish('secretcode',score)}},1000);
+        activeStopFn=()=>{stop=true;clearInterval(timer)};
+      });
+    }},
+
+    jump:{init(){
+      beginExtra('🐸 Lompat Rintangan','Tekan Spasi atau ketuk layar untuk melompati rintangan.','Mulai',()=>{
+        setHud('Skor',0,'Level',1);
+        const c=document.createElement('canvas'); c.className='game-canvas';
+        playArea.innerHTML=''; playArea.appendChild(c);
+        c.width=playArea.clientWidth; c.height=playArea.clientHeight;
+        const ctx=c.getContext('2d');
+        const groundY=c.height*0.76;
+        let py=groundY, vy=0, jumping=false, obstacles=[], speed=5, score=0, run=true, spawnT=40;
+        function doJump(){ if(!jumping){ vy=-15; jumping=true; } }
+        const key=e=>{ if(e.key===' '||e.code==='Space'){ e.preventDefault(); doJump(); } };
+        window.addEventListener('keydown',key);
+        c.addEventListener('pointerdown',doJump);
+        function loop(){
+          if(!run)return;
+          ctx.clearRect(0,0,c.width,c.height);
+          ctx.fillStyle='#251e54'; ctx.fillRect(0,groundY+34,c.width,4);
+          vy+=0.9; py+=vy;
+          if(py>groundY){ py=groundY; vy=0; jumping=false; }
+          ctx.font='34px sans-serif'; ctx.fillText('🐸',40,py+30);
+          spawnT--;
+          if(spawnT<=0){ obstacles.push({x:c.width+20}); spawnT=55+Math.random()*45; }
+          let hit=false;
+          obstacles.forEach(o=>{
+            o.x-=speed; ctx.fillText('🌵',o.x,groundY+30);
+            if(Math.abs(o.x-52)<26 && py>groundY-22) hit=true;
+          });
+          obstacles=obstacles.filter(o=>o.x>-40);
+          if(hit){ run=false; simpleFinish('jump',score); return; }
+          score+=1; hudValue1.textContent=Math.floor(score/5);
+          speed=5+Math.floor(score/300); hudValue2.textContent=1+Math.floor(score/300);
+          requestAnimationFrame(loop);
+        }
+        loop();
+        activeStopFn=()=>{ run=false; window.removeEventListener('keydown',key); c.removeEventListener('pointerdown',doJump); };
+      });
+    }},
+
+    wheel:{init(){
+      beginExtra('🎡 Roda Keberuntungan','Putar roda dan kumpulkan poin sebanyak mungkin dalam 8 putaran.','Mulai',()=>{
+        const segs=[10,50,20,100,5,30,0,200];
+        let score=0, spins=8, spinning=false;
+        setHud('Skor',0,'Putaran',8);
+        playArea.innerHTML='<div class="center-msg"><div id="wheelface" style="font-size:5rem;transition:transform .9s cubic-bezier(.2,.8,.3,1)">🎡</div><div id="wr" style="font-size:1.2rem;margin:10px 0;color:var(--muted)">Putar untuk mulai!</div><button class="big-btn" id="wb">PUTAR</button></div>';
+        const wr=document.getElementById('wr'), btn=document.getElementById('wb'), face=document.getElementById('wheelface');
+        let rot=0;
+        btn.onclick=()=>{
+          if(spinning||spins<=0)return;
+          spinning=true; btn.disabled=true;
+          rot+=720+Math.floor(Math.random()*360);
+          face.style.transform='rotate('+rot+'deg)';
+          setTimeout(()=>{
+            const val=segs[Math.floor(Math.random()*segs.length)];
+            score+=val; spins--;
+            wr.textContent = val>0 ? ('+'+val+' poin!') : 'Yah, 0 poin.';
+            hudValue1.textContent=score; hudValue2.textContent=spins;
+            spinning=false; btn.disabled=false;
+            if(spins<=0) simpleFinish('wheel',score);
+          },920);
+        };
+        activeStopFn=()=>{};
+      });
+    }}
+  };
+
+
   const CONTROLLERS = {
     tap:TapRush, dodge:DodgeStorm, simon:Simon, stroop:Stroop, whack:Whack,
-    catch:CatchRush, timing:Timing, match:Match, sort:Sort, balance:Balance,
-    rhythm:Rhythm, oddone:OddOne, numrush:NumRush
+    snake:Snake, fruit:FruitSlice, flappy:Flappy, aim:AimTrainer, reaction:Reaction,
+    memory:MemoryMatch, numseq:NumberMemory, oddone:OddOneOut, slide15:SlidePuzzle,
+    merge2048:Merge2048, quicksort:QuickSort, scramble:WordScramble, mathrush:MathRush, math:MathRush, hilo:HiLo,
+    catch:CatchRush, timing:Timing, match:Match, sort:Sort, balance:Balance, rhythm:Rhythm,
+    numrush:NumRush, story:Story, hangman:Hangman, riddle:Riddle, slide:Slide, emoji:EmojiGuess, anagram:Anagram
   };
+  Object.assign(CONTROLLERS, EXTRA_CONTROLLERS);
+
 
 })();
 </script>
