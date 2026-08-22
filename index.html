@@ -6,6 +6,9 @@
 <title>MINI MANIA — Pesta Minigame</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<!-- Firebase (dipakai khusus untuk leaderboard global) -->
+<script src="https://www.gstatic.com/firebasejs/12.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.17.1/firebase-database-compat.js"></script>
 <style>
   :root{
     --bg: #100d24;
@@ -847,45 +850,84 @@
   const hudValue2 = document.getElementById('hud-value-2');
   const backBtn = document.getElementById('back-btn');
 
-  /* ================= STORAGE (best scores) ================= */
+  /* ================= FIREBASE SETUP (leaderboard global) ================= */
+  // 1. Buka https://console.firebase.google.com -> Add project (gratis, ~1 menit).
+  // 2. Di dalam project, buka menu "Realtime Database" -> Create Database -> pilih mode "Test mode".
+  // 3. Buka menu "Project settings" (ikon gerigi) -> scroll ke "Your apps" -> klik ikon "</>" (Web) -> daftarkan app.
+  // 4. Salin object firebaseConfig yang muncul, tempel menggantikan object di bawah ini.
+  const firebaseConfig = {
+    apiKey: "GANTI_DENGAN_API_KEY_KAMU",
+    authDomain: "GANTI.firebaseapp.com",
+    databaseURL: "https://GANTI-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "GANTI",
+    storageBucket: "GANTI.appspot.com",
+    messagingSenderId: "GANTI",
+    appId: "GANTI"
+  };
+  let fbReady = false;
+  let db = null;
+  try{
+    if(firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('GANTI')===-1 && window.firebase){
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      fbReady = true;
+    }
+  }catch(e){ console.warn('Firebase belum terhubung:', e); }
+
+  /* ================= STORAGE LOKAL (localStorage: rekor pribadi & nama) ================= */
   async function getBest(id){
     try{
-      const r = await window.storage.get('best:'+id, false);
-      return r ? JSON.parse(r.value).best : 0;
+      const v = localStorage.getItem('mm_best_'+id);
+      return v ? JSON.parse(v).best : 0;
     }catch(e){ return 0; }
   }
   async function setBest(id, val){
-    try{ await window.storage.set('best:'+id, JSON.stringify({best:val}), false); }catch(e){}
+    try{ localStorage.setItem('mm_best_'+id, JSON.stringify({best:val})); }catch(e){}
   }
 
   /* ================= PLAYER NAME (local) ================= */
   async function getPlayerName(){
-    try{ const r = await window.storage.get('player:name', false); return r ? JSON.parse(r.value).name : null; }
-    catch(e){ return null; }
+    try{
+      const v = localStorage.getItem('mm_player_name');
+      return v ? JSON.parse(v).name : null;
+    }catch(e){ return null; }
   }
   async function setPlayerName(name){
-    try{ await window.storage.set('player:name', JSON.stringify({name}), false); }catch(e){}
+    try{ localStorage.setItem('mm_player_name', JSON.stringify({name})); }catch(e){}
   }
 
-  /* ================= LEADERBOARD (shared) ================= */
+  /* ================= LEADERBOARD (Firebase Realtime Database, global) ================= */
+  function sanitizeKey(str){
+    return str.replace(/[.#$\[\]\/\s]/g, '_').slice(0,40) || 'anon';
+  }
   async function getLeaderboard(){
-    try{ const r = await window.storage.get('mm_leaderboard', true); return r ? JSON.parse(r.value) : []; }
-    catch(e){ return []; }
+    if(!fbReady) return [];
+    try{
+      const snap = await db.ref('leaderboard').once('value');
+      const data = snap.val() || {};
+      const list = [];
+      Object.keys(data).forEach(gameId=>{
+        Object.keys(data[gameId]).forEach(key=>{
+          const entry = data[gameId][key];
+          if(entry && typeof entry.score==='number') list.push({ name: entry.name, gameId, score: entry.score });
+        });
+      });
+      return list;
+    }catch(e){ console.warn('Gagal ambil leaderboard:', e); return []; }
   }
   async function submitScore(gameId, score){
+    if(!fbReady) return;
     try{
       const name = await getPlayerName();
       if(!name || score<=0) return;
-      let list = await getLeaderboard();
-      const idx = list.findIndex(e=> e.name===name && e.gameId===gameId);
-      if(idx>=0){
-        if(score>list[idx].score) list[idx].score = score;
-      } else {
-        list.push({name, gameId, score});
+      const key = sanitizeKey(name);
+      const ref = db.ref('leaderboard/'+gameId+'/'+key);
+      const snap = await ref.once('value');
+      const cur = snap.val();
+      if(!cur || score>cur.score){
+        await ref.set({ name, score });
       }
-      if(list.length>2000) list = list.slice(list.length-2000);
-      await window.storage.set('mm_leaderboard', JSON.stringify(list), true);
-    }catch(e){}
+    }catch(e){ console.warn('Gagal kirim skor:', e); }
   }
 
   /* ================= NICKNAME MODAL ================= */
@@ -919,6 +961,10 @@
   buildLbSelect();
 
   async function renderLeaderboard(){
+    if(!fbReady){
+      lbListEl.innerHTML = '<div class="lb-empty">⚠️ Leaderboard belum tersambung.<br><br>Buka file HTML ini, cari kata <b>firebaseConfig</b> di dalam kode, lalu isi dengan config Firebase project kamu sendiri (gratis, buat di console.firebase.google.com).</div>';
+      return;
+    }
     const list = await getLeaderboard();
     const sel = lbSelect.value;
     let rows;
@@ -964,7 +1010,7 @@
     }catch(e){}
   }
     async function getStoryFound(){
-    try{ const r = await window.storage.get('story:endings', false); return r ? JSON.parse(r.value) : []; }
+    try{ const v = localStorage.getItem('mm_story_endings'); return v ? JSON.parse(v) : []; }
     catch(e){ return []; }
   }
 
@@ -2925,7 +2971,7 @@ const Story = {
         const found = await getStoryFound();
         if(!found.includes(node.endId)){
           found.push(node.endId);
-          try{ await window.storage.set('story:endings', JSON.stringify(found), false); }catch(e){}
+          try{ localStorage.setItem('mm_story_endings', JSON.stringify(found)); }catch(e){}
         }
         hudValue1.textContent = found.length+'/'+this.totalEndings;
         beep(500,0.12);
